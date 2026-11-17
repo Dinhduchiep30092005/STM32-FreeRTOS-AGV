@@ -1,0 +1,35 @@
+{
+    // Nạp firmware bằng STM32CubeProgrammer thay cho ST-LINK GDB Server.
+    // Chip trên board không phải STM32 chính hãng (Device ID 0x414, ROM table
+    // không có mã ST) nên ST-LINK GDB Server báo "Could not verify ST device".
+    // "cube programmer" là STM32_Programmer_CLI do extension STM32Cube cung cấp.
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build (CMake)",
+            "type": "cmake",
+            "command": "build",
+            "targets": ["all"],
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "Nạp firmware (CubeProgrammer)",
+            "type": "shell",
+            "command": "cube",
+            "args": [
+                "programmer",
+                "-c", "port=SWD", "mode=UR",
+                "-d", "${workspaceFolder}/build/Debug/AGV_Project.elf",
+                "-v",
+                "-rst"
+            ],
+            "dependsOn": "Build (CMake)",
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        }
+    ]
+}
