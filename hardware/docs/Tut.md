@@ -73,7 +73,7 @@ Mục 1.2 cho biết chân tín hiệu của STM32. Mục này bổ sung phần 
 | LM2596 OUT− | GND chung | |
 | Chân 3.3 Blue Pill | Dò line, FC-51, TB6612 VCC | Dò line và FC-51 nối vào chân không chịu được 5 V |
 | 3,3 V hoặc 5 V | Encoder FC-03 | PB6, PB7 chịu được 5 V |
-| ___ V (theo nhãn module) | OLED VCC | |
+| Chân 3.3 Blue Pill | OLED VCC | Module SSD1306 chạy được 3,3–5 V; cấp 3,3 V để pull-up I2C trên module cũng ở mức 3,3 V |
 
 **GND chung:** âm pin, LM2596, Blue Pill, TB6612 và mọi module phải nối với nhau.
 
@@ -94,9 +94,9 @@ Bánh nào quay ngược chiều thì đổi hai dây của động cơ đó, kh
 
 | Mạch | Cách nối | Giá trị |
 |---|---|---|
-| Chia áp Echo | Echo → R1 → PB8; PB8 → R2 → GND | R2 / (R1 + R2) ≈ 2/3. R1 = ___, R2 = ___; R2 nên nhỏ hơn nhiều so với pull-down nội (khoảng 40 kΩ) |
+| Chia áp Echo | Echo → R1 → PB8; PB8 → R2 → GND | R2 / (R1 + R2) ≈ 2/3. R1 = 1 kΩ, R2 = 2 kΩ (Echo 5 V → khoảng 3,3 V); R2 nên nhỏ hơn nhiều so với pull-down nội (khoảng 40 kΩ) |
 | LED xanh, đỏ | PA11, PA12 → 220 Ω → anode LED; cathode → GND | Mức cao = sáng |
-| Còi | PA15 → 1 kΩ → cực B S8050; E → GND; C → còi (−); còi (+) → ___ V | Mức cao = kêu |
+| Còi | PA15 → 1 kΩ → cực B S8050; E → GND; C → còi (−); còi (+) → 5 V (LM2596 OUT+) | Còi chủ động 5 V. Mức cao = kêu |
 | ST-Link | Khi xe đang cấp nguồn, chỉ nối SWDIO, SWCLK, GND | Không nối thêm 3,3 V của ST-Link |
 
 **HC-05 (Bluetooth)**
