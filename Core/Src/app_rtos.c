@@ -90,6 +90,7 @@ static void ControlTask(void *arg)
     const float  dt = CONTROL_PERIOD_MS / 1000.0f;
     TickType_t   last = xTaskGetTickCount();
     EventBits_t  prevMode = 0;
+    uint16_t     softMs = SOFT_START_MS;   /* thời gian đã chạy từ lúc đổi chế độ */
     uint32_t     appliedVersion = 0;
     SensorData_t s;
     RangeData_t  r;
@@ -121,7 +122,7 @@ static void ControlTask(void *arg)
         EventBits_t mode = ev & MODE_MASK;
 
         /* 3. Đổi chế độ -> xóa trạng thái PID cũ */
-        if (mode != prevMode) { control_reset_all(); prevMode = mode; }
+        if (mode != prevMode) { control_reset_all(); prevMode = mode; softMs = 0; }
 
         /* 4. Quyết định an toàn TRƯỚC khi tính PID */
         TickType_t now = xTaskGetTickCount();
@@ -158,6 +159,15 @@ static void ControlTask(void *arg)
                                 s.rpmL, s.rpmR, dt, &pwmL, &pwmR);
         } else {                                     /* FOLLOW nhưng mất mục tiêu */
             control_reset_all();
+        }
+
+        /* Khởi động mềm: vừa vào LINE/FOLLOW thì PWM tăng tuyến tính từ 0 trong
+         * SOFT_START_MS, xe không giật và bánh xoay phía sau kịp quay thẳng
+         * thay vì đẩy đuôi xe lệch. Không áp cho lệnh thử MT. */
+        if (!manual && (mode & (MODE_LINE | MODE_FOLLOW)) && softMs < SOFT_START_MS) {
+            softMs += CONTROL_PERIOD_MS;
+            pwmL = (int16_t)((int32_t)pwmL * softMs / SOFT_START_MS);
+            pwmR = (int16_t)((int32_t)pwmR * softMs / SOFT_START_MS);
         }
 
         /* 5. Nơi DUY NHẤT ghi xuống động cơ */
