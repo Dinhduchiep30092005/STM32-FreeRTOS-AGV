@@ -25,7 +25,7 @@ TX của bên này nối RX của bên kia. Nối nhầm TX–TX là lỗi phổ
 
 ## 2. Cấu hình HC-05 (không bắt buộc)
 
-Mặc định: tốc độ **9600 baud**, tên `HC-05`, mã ghép nối `1234` hoặc `0000`. Dùng luôn mặc định thì bỏ qua mục này và để USART1 ở 9600.
+Mặc định của HC-05 thật: **9600 baud**, tên `HC-05`, mã ghép nối `1234` hoặc `0000`. **Module của nhóm** là loại BLE (dịch vụ `FFE0`, chỉ in tên HC-05) và chạy **38400 baud**, nên USART1 đặt 38400. Đổi module khác thì đo lại: sai baud, laptop nhận toàn byte rác kiểu `00 80 78 F8`.
 
 Nên nâng lên 115200 baud: ở 9600 baud, gửi một dòng telemetry 50 byte mất khoảng 52 ms; ở 115200 chỉ còn khoảng 4 ms.
 

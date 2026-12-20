@@ -4,7 +4,7 @@
  * thạch anh HSE 8 MHz có dao động không, PLL 72 MHz có khóa không.
  *
  * Kết quả:
- *   UART1 (PA9 TX, 9600 8N1) in từng bước: "DIAG start", "HSE OK/FAIL", "PLL OK/FAIL", "alive n".
+ *   UART1 (PA9 TX, 38400 8N1, khớp module BLE của nhóm) in từng bước: "DIAG start", "HSE OK/FAIL", "PLL OK/FAIL", "alive n".
  *   Đèn PC13 (sáng ở mức thấp):
  *     3 lần nháy chậm lúc khởi động  -> chip chạy (HSI 8 MHz)
  *     sau đó nháy NHANH đều (5 Hz)    -> HSE + PLL 72 MHz đều tốt
@@ -46,7 +46,7 @@ static void blink(uint32_t on_ms, uint32_t off_ms)
     led(0); delay_ms(off_ms);
 }
 
-static void uart_set_baud(void) { USART1_BRR = (cpu_hz + 4800u) / 9600u; }
+static void uart_set_baud(void) { USART1_BRR = (cpu_hz + 19200u) / 38400u; }
 
 static void putc_(char c)
 {

@@ -43,7 +43,7 @@ LINE_LOST = 99              # err10 = 99 khi mất line
 OBSTACLE_CM_LINE = 15       # app_config.h: OBSTACLE_CM_LINE
 FOLLOW_TARGET_CM = 20       # control.c: khoảng cách giữ ở chế độ FOLLOW
 PWM_MAX = 999               # TIM3 Period
-BAUD_DEFAULT = 9600         # usart.c: huart1.Init.BaudRate
+BAUD_DEFAULT = 38400        # usart.c: huart1.Init.BaudRate (module BLE của nhóm chạy 38400)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -606,7 +606,7 @@ def run_replay(args):
 def main():
     ap = argparse.ArgumentParser(description="Vẽ telemetry xe AGV qua Bluetooth HC-05.")
     ap.add_argument("--port", help="cổng COM của HC-05, ví dụ COM7 (mặc định: tự tìm)")
-    ap.add_argument("--baud", type=int, default=BAUD_DEFAULT, help="mặc định 9600")
+    ap.add_argument("--baud", type=int, default=BAUD_DEFAULT, help="mặc định 38400")
     ap.add_argument("--window", type=float, default=20, help="số giây hiển thị (mặc định 20)")
     ap.add_argument("--list", action="store_true", help="liệt kê cổng COM rồi thoát")
     ap.add_argument("--ble", nargs="?", const="HC-05", metavar="TÊN|ĐỊA_CHỈ",
