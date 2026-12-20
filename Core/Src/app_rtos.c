@@ -261,6 +261,17 @@ static void SonarTask(void *arg)
  * Toàn firmware chỉ có một HAL_GPIO_EXTI_Callback. */
 void HAL_GPIO_EXTI_Callback(uint16_t pin)
 {
+    /* Lọc dội encoder: FC-03 (LM393 không trễ) và nhiễu động cơ tạo hàng chục cạnh lên
+     * ở mép mỗi lỗ đĩa, làm rpm vọt lên hàng nghìn. Xung thật cách nhau >= 12 ms
+     * (20 lỗ, tối đa khoảng 250 rpm), nên bỏ mọi cạnh đến sớm hơn ENC_DEBOUNCE_MS. */
+    if (pin == AGV_ENCODER_L_PIN || pin == AGV_ENCODER_R_PIN) {
+        static uint32_t lastL, lastR;
+        uint32_t *last = (pin == AGV_ENCODER_L_PIN) ? &lastL : &lastR;
+        uint32_t  now  = HAL_GetTick();
+        if (now - *last < ENC_DEBOUNCE_MS) return;
+        *last = now;
+    }
+
     AGV_Sensors_OnEXTI(pin);                      /* Mảng 1: đếm xung, đo Echo */
 
     if (pin == AGV_ECHO_PIN &&

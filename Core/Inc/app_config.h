@@ -28,6 +28,7 @@
 /* ----- Encoder ----- */
 #define ENC_CPWR             20.0f  /* count / vòng bánh: Mảng 1 hiệu chuẩn lại */
 #define ENC_WIN                10   /* cửa sổ làm mượt: 10 mẫu x 10 ms = 100 ms */
+#define ENC_DEBOUNCE_MS         3   /* bỏ cạnh encoder đến sớm hơn mức này (nhiễu dội) */
 
 /* ----- Siêu âm và servo ----- */
 #define OBSTACLE_CM_LINE     15.0f
