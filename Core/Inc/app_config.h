@@ -66,11 +66,12 @@
 /* Đo khi kê bánh (encoder còn tốt): PWM 150/250/350/500 -> 96/161/199/352 rpm,
  * khớp rpm ≈ 0,715 x (PWM - 30) -> FFG ≈ 1,4. FFM lấy 60 (dư cho tải trên sàn). */
 #define DEF_FF_GAIN           1.4f   /* PWM cho mỗi rpm mong muốn              */
-/* PWM nền riêng mỗi bánh. Bánh phải (kênh B, TB6612 hư một phần) cần cao hơn
- * bánh trái khoảng 70. Nền thấp (130/200) thì vào cua bánh ngoài không đủ lực
- * kéo cả xe xoay và dừng hẳn; 200/270 vào cua được (chạy thử trên sàn). */
+/* PWM nền riêng mỗi bánh. Nền thấp (130) thì vào cua bánh ngoài không đủ lực
+ * kéo cả xe xoay. Trước đây bánh phải để cao hơn 70 vì tưởng kênh B yếu; thực ra
+ * dây động cơ trái bị chập chờn rồi đứt. Sau khi hàn lại, MT 300/450/600 cho hai
+ * bánh quay gần bằng nhau -> hai nền bằng nhau. */
 #define DEF_FF_MIN_L        200.0f   /* PWM nền bánh trái  */
-#define DEF_FF_MIN_R        270.0f   /* PWM nền bánh phải  */
+#define DEF_FF_MIN_R        200.0f   /* PWM nền bánh phải  */
 #define DEF_TRIM_L            1.00f  /* hệ số bù bánh trái: tăng nếu xe lệch sang trái */
 #define DEF_TRIM_R            1.00f  /* hệ số bù bánh phải: tăng nếu xe lệch sang phải */
 

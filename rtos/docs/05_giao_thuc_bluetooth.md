@@ -71,6 +71,7 @@ Mỗi lệnh là một dòng chữ in hoa, kết thúc bằng `\n`. Xe luôn tr�
 | `M1` | Chế độ bám line | `OK M1` |
 | `M2` | Chế độ bám vật thể | `OK M2` |
 | `S` | Dừng khẩn (về IDLE, đặt `EVT_ESTOP`) | `OK STOP` |
+| `MT l r` | Thử động cơ: PWM trái `l`, phải `r` (−1000 … 1000), chỉ khi IDLE, tự dừng sau 3 s; `S` hủy. Dùng khi kê xe để kiểm tra hai bánh | `OK MT l r` |
 
 ### 4.2. Lệnh tham số
 
@@ -84,13 +85,13 @@ Mỗi lệnh là một dòng chữ in hoa, kết thúc bằng `\n`. Xe luôn tr�
 | `VB x` | Tốc độ cơ bản, rpm (`vBase`) | 0 … 250 | 80 |
 | `FFG x` | Chạy hở: PWM cho mỗi rpm mong muốn (`ffGain`) | 0 … 10 | 1,4 |
 | `FFML x` | Chạy hở: PWM nền bánh trái (`ffMinL`) | 0 … 700 | 200 |
-| `FFMR x` | Chạy hở: PWM nền bánh phải (`ffMinR`) | 0 … 700 | 270 |
+| `FFMR x` | Chạy hở: PWM nền bánh phải (`ffMinR`) | 0 … 700 | 200 |
 | `TRL x` | Chạy hở: hệ số bù bánh trái (`trimL`) | 0,5 … 3 | 1 |
 | `TRR x` | Chạy hở: hệ số bù bánh phải (`trimR`) | 0,5 … 3 | 1 |
 
 Phản hồi: `OK KP1=50.00`. Giá trị ngoài khoảng: `ERR RANGE`.
 
-**Chạy hở** (`CTRL_OPEN_LOOP` = 1 trong `app_config.h`, đang bật vì chỉ còn một encoder FC-03 chạy được): vòng PI tốc độ bị bỏ qua, `KP2`/`KI2` không có tác dụng. PWM mỗi bánh = (`FFML`/`FFMR` + `FFG` × rpm mong muốn) × `TRL`/`TRR`, giới hạn 0 … 1000. Bánh nào cần PWM lớn hơn mới bắt đầu quay thì tăng PWM nền của bánh đó (bánh phải đang cần cao hơn vì kênh B của TB6612 hư một phần). Xe lệch sang trái khi đi thẳng thì tăng `FFML`/`TRL` (hoặc giảm `FFMR`/`TRR`). Có đủ hai encoder thì đặt `CTRL_OPEN_LOOP` = 0 và nạp lại.
+**Chạy hở** (`CTRL_OPEN_LOOP` = 1 trong `app_config.h`, đang bật vì chỉ còn một encoder FC-03 chạy được): vòng PI tốc độ bị bỏ qua, `KP2`/`KI2` không có tác dụng. PWM mỗi bánh = (`FFML`/`FFMR` + `FFG` × rpm mong muốn) × `TRL`/`TRR`, giới hạn 0 … 1000. Bánh nào cần PWM lớn hơn mới bắt đầu quay thì tăng PWM nền của bánh đó (dùng khi hai động cơ không đều nhau). Xe lệch sang trái khi đi thẳng thì tăng `FFML`/`TRL` (hoặc giảm `FFMR`/`TRR`). Có đủ hai encoder thì đặt `CTRL_OPEN_LOOP` = 0 và nạp lại.
 
 ControlTask áp dụng tham số mới qua `control_set_gains()` của Mảng 2 (`CONTROL_HAS_SET_GAINS` = 1, xem [`02`](02_giao_dien_module.md), mục 4, việc 7).
 
