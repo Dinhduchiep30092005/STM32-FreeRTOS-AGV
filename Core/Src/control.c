@@ -12,6 +12,7 @@ static PID_t pid_speed_L;
 static PID_t pid_speed_R;
 
 static float last_valid_err = 0.0f;
+static float lost_s = 0.0f;           // thời gian mất line liên tục (s)
 static float v_base = V_BASE_DEFAULT;
 static float ff_gain = DEF_FF_GAIN;
 static float ff_min_l = DEF_FF_MIN_L, ff_min_r = DEF_FF_MIN_R;
@@ -51,6 +52,7 @@ void control_reset_all(void) {
     pid_reset(&pid_speed_L);
     pid_reset(&pid_speed_R);
     last_valid_err = 0.0f;
+    lost_s = 0.0f;
 }
 
 // Chỉ ControlTask được gọi. Không reset tích phân để xe không giật khi đổi hệ số.
@@ -79,6 +81,18 @@ void control_line_step(float err, bool valid, float rpmL, float rpmR,
                        float dt, int16_t *pwmL, int16_t *pwmR) {
     float v_target_L = 0.0f;
     float v_target_R = 0.0f;
+
+    // Line vừa lọt vào khe giữa hai mắt: chưa coi là mất, giữ vị trí lần trước
+    // thêm LINE_LOST_HOLD_MS để xe tiếp tục rẽ theo hướng cũ (tránh đi ziczac).
+    if (!valid) {
+        lost_s += dt;
+        if (lost_s * 1000.0f < (float)LINE_LOST_HOLD_MS) {
+            err = last_valid_err;
+            valid = true;
+        }
+    } else {
+        lost_s = 0.0f;
+    }
 
     // Xử lý khi mất line
     if (!valid) {
