@@ -69,10 +69,12 @@
 
 /* ----- Chiều quay động cơ -----
  * 1: đảo chiều bánh đó trong tb6612_set_motor() để khớp cách nối dây A01/A02,
- *    B01/B02 trên xe (PWM dương luôn nghĩa là xe tiến). Với dây hiện tại cả
- *    hai bánh quay lùi khi PWM dương nên đều đặt 1. */
+ *    B01/B02 trên xe (PWM dương luôn nghĩa là xe tiến).
+ * Kênh B chỉ quay được khi BIN1 = HIGH (BIN2 = HIGH thì bánh đứng: nghi đường
+ * PB15 -> BIN2 hở hoặc nửa cầu kênh B hỏng). Vì vậy kênh B KHÔNG đảo trong
+ * firmware; chiều tiến có được nhờ đổi chỗ hai dây động cơ ở B01/B02. */
 #define MOTOR_L_INVERT          1   /* kênh A: AIN1/AIN2, PWMA */
-#define MOTOR_R_INVERT          1   /* kênh B: BIN1/BIN2, PWMB */
+#define MOTOR_R_INVERT          0   /* kênh B: BIN1/BIN2, PWMB */
 
 /* Mảng 2 đã thêm control_set_gains() (02, mục 4, việc 7) */
 #define CONTROL_HAS_SET_GAINS   1
