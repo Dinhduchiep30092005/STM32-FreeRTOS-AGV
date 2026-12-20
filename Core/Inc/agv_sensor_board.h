@@ -12,9 +12,7 @@
 #define AGV_LINE_2         GPIO_PIN_2
 #define AGV_LINE_3         GPIO_PIN_3
 #define AGV_LINE_4         GPIO_PIN_4  /* rightmost */
-/* Module dò line trên xe: LOW trên nền trắng, HIGH trên vạch đen (đo bằng băng
- * đen dưới S3) -> mức HIGH nghĩa là thấy line. */
-#define AGV_LINE_ACTIVE    GPIO_PIN_SET
+#define AGV_LINE_ACTIVE    GPIO_PIN_RESET /* calibration may change */
 
 #define AGV_ENCODER_L_PORT GPIOB
 #define AGV_ENCODER_L_PIN  GPIO_PIN_6   /* EXTI rising */
