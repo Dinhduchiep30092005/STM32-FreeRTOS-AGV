@@ -28,7 +28,8 @@ typedef enum { CMD_MODE_IDLE = 0, CMD_MODE_LINE, CMD_MODE_FOLLOW, CMD_ESTOP } Mo
 typedef struct { AGV_LineSample line; float rpmL, rpmR; uint32_t tick; } SensorData_t;
 typedef struct { AGV_SonarSample sonar; AGV_FC51Sample fc; uint8_t servoDeg; uint32_t tick; } RangeData_t;
 typedef struct { int16_t pwmL, pwmR; int8_t errSent; uint32_t tick; } CtrlOut_t;
-typedef struct { float kpLine, kdLine, kpSpd, kiSpd, kpDist, vBase; uint32_t version; } Params_t;
+typedef struct { float kpLine, kdLine, kpSpd, kiSpd, kpDist, vBase;
+                 float ffGain, ffMin, trimL, trimR; uint32_t version; } Params_t;
 
 /* ----- Đối tượng dùng chung ----- */
 extern QueueHandle_t        qSensor, qRange, qCtrl, qMode;

@@ -51,6 +51,10 @@ static bool set_param(const char *name, float v)
         { "KI2", &gParams.kiSpd,  0,  50 },
         { "KPD", &gParams.kpDist, 0,  50 },
         { "VB",  &gParams.vBase,  0, 250 },
+        { "FFG", &gParams.ffGain, 0,  10 },     /* chạy hở: PWM / rpm      */
+        { "FFM", &gParams.ffMin,  0, 600 },     /* chạy hở: PWM nền        */
+        { "TRL", &gParams.trimL,  0.5f, 1.5f }, /* chạy hở: bù bánh trái   */
+        { "TRR", &gParams.trimR,  0.5f, 1.5f }, /* chạy hở: bù bánh phải   */
     };
     for (size_t i = 0; i < sizeof tbl / sizeof tbl[0]; i++) {
         if (strcmp(name, tbl[i].name) == 0) {
@@ -90,6 +94,11 @@ static void handle_line(char *line)
                  "P KP1=%d KD1=%d KP2=%d KI2=%d KPD=%d VB=%d (x100)\r\n",
                  (int)(p.kpLine * 100), (int)(p.kdLine * 100), (int)(p.kpSpd * 100),
                  (int)(p.kiSpd * 100),  (int)(p.kpDist * 100), (int)(p.vBase * 100));
+        comm_send(out);
+        snprintf(out, sizeof out,
+                 "P OPEN=%d FFG=%d FFM=%d TRL=%d TRR=%d (x100)\r\n",
+                 CTRL_OPEN_LOOP, (int)(p.ffGain * 100), (int)(p.ffMin * 100),
+                 (int)(p.trimL * 100), (int)(p.trimR * 100));
         comm_send(out);
     }
     else if (strcmp(line, "STK") == 0) {

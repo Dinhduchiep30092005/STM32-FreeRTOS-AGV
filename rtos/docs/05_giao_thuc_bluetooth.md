@@ -82,8 +82,14 @@ Mỗi lệnh là một dòng chữ in hoa, kết thúc bằng `\n`. Xe luôn tr�
 | `KI2 x` | Ki vòng trong (`kiSpd`) | 0 … 50 | 1,2 |
 | `KPD x` | Kp khoảng cách (`kpDist`) | 0 … 50 | 8 |
 | `VB x` | Tốc độ cơ bản, rpm (`vBase`) | 0 … 250 | 120 |
+| `FFG x` | Chạy hở: PWM cho mỗi rpm mong muốn (`ffGain`) | 0 … 10 | 2 |
+| `FFM x` | Chạy hở: PWM nền để bánh bắt đầu quay (`ffMin`) | 0 … 600 | 150 |
+| `TRL x` | Chạy hở: hệ số bù bánh trái (`trimL`) | 0,5 … 1,5 | 1 |
+| `TRR x` | Chạy hở: hệ số bù bánh phải (`trimR`) | 0,5 … 1,5 | 1 |
 
 Phản hồi: `OK KP1=50.00`. Giá trị ngoài khoảng: `ERR RANGE`.
+
+**Chạy hở** (`CTRL_OPEN_LOOP` = 1 trong `app_config.h`, đang bật vì chỉ còn một encoder FC-03 chạy được): vòng PI tốc độ bị bỏ qua, `KP2`/`KI2` không có tác dụng. PWM mỗi bánh = (`FFM` + `FFG` × rpm mong muốn) × `TRL`/`TRR`, giới hạn 0 … 1000. Xe lệch sang trái khi đi thẳng thì tăng `TRL` (hoặc giảm `TRR`). Có đủ hai encoder thì đặt `CTRL_OPEN_LOOP` = 0 và nạp lại.
 
 ControlTask áp dụng tham số mới qua `control_set_gains()` của Mảng 2 (`CONTROL_HAS_SET_GAINS` = 1, xem [`02`](02_giao_dien_module.md), mục 4, việc 7).
 
@@ -91,7 +97,7 @@ ControlTask áp dụng tham số mới qua `control_set_gains()` của Mảng 2 
 
 | Lệnh | Phản hồi |
 |---|---|
-| `GET` | Toàn bộ tham số hiện tại trên một dòng |
+| `GET` | Toàn bộ tham số hiện tại trên hai dòng (`P KP1=...` và `P OPEN=... FFG=...`) |
 | `T1` / `T0` | Bật / tắt gửi telemetry |
 | `STK` | Lượng stack còn trống ít nhất của từng task (word), để chỉnh `STACK_*` |
 | `CPU` | Phần trăm thời gian CPU của từng task (chỉ khi bật `GENERATE_RUN_TIME_STATS`, xem [`06`](06_kiem_thu_va_do_dac.md)) |

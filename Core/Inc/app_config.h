@@ -53,6 +53,16 @@
 #define DEF_KP_DIST           8.0f
 #define DEF_VBASE           120.0f
 
+/* ----- Chạy hở: không dùng encoder để giữ tốc độ -----
+ * 1: PWM = (FF_MIN + FF_GAIN * rpm_mong_muốn) * TRIM, bỏ qua vòng PI tốc độ.
+ *    Dùng khi encoder hỏng hoặc thiếu (hiện chỉ còn 1 FC-03 chạy được).
+ * 0: vòng PI tốc độ dùng encoder như thiết kế (cần đủ 2 encoder). */
+#define CTRL_OPEN_LOOP          1
+#define DEF_FF_GAIN           2.0f   /* PWM cho mỗi rpm mong muốn              */
+#define DEF_FF_MIN          150.0f   /* PWM nền để bánh thắng ma sát và bắt đầu quay */
+#define DEF_TRIM_L            1.00f  /* hệ số bù bánh trái: tăng nếu xe lệch sang trái */
+#define DEF_TRIM_R            1.00f  /* hệ số bù bánh phải: tăng nếu xe lệch sang phải */
+
 /* Mảng 2 đã thêm control_set_gains() (02, mục 4, việc 7) */
 #define CONTROL_HAS_SET_GAINS   1
 
