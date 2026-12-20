@@ -13,6 +13,10 @@
 #define AGV_LINE_3         GPIO_PIN_3
 #define AGV_LINE_4         GPIO_PIN_4  /* rightmost */
 #define AGV_LINE_ACTIVE    GPIO_PIN_RESET /* calibration may change */
+/* Mắt dùng để dò line: bit 4 = S1 (trái) ... bit 0 = S5 (phải). 0x1F dùng cả 5.
+ * 0x1D bỏ S4: mắt S4 trên module báo đen sai (xe lượn tròn trên sàn trống).
+ * Sửa/thay xong S4 thì đặt lại 0x1F. Mắt bị tắt luôn hiện ○ trong telemetry. */
+#define AGV_LINE_USE_MASK  0x1DU
 #define LINE_DEBOUNCE_N    1   /* số lần đọc liên tiếp (10 ms/lần) để nhận trạng thái mới; 1 = tắt lọc
                                   (lọc làm xe phản ứng chậm ở cua; bật lại 2-3 nếu cảm biến chập chờn) */
 

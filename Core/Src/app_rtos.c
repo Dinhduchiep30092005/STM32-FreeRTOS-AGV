@@ -226,7 +226,7 @@ static void SensorTask(void *arg)
         /* Đếm cả lúc chưa bám line: nếu đã đen từ trước khi gửi M1 (xe đang bị
          * nhấc lên) thì M1 cũng dừng ngay. Gửi M0 mỗi chu kỳ cho tới khi rời
          * MODE_LINE; ModeTask (P3) xử lý ngay nên hàng đợi không bị đầy. */
-        if (s.line.bits == 0x1FU) {
+        if (s.line.bits == AGV_LINE_USE_MASK) {
             if (allBlackMs < LINE_ALL_BLACK_STOP_MS) allBlackMs += SENSOR_PERIOD_MS;
             if (allBlackMs >= LINE_ALL_BLACK_STOP_MS
                 && (xEventGroupGetBits(egSystem) & MODE_LINE)) {
