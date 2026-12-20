@@ -83,13 +83,14 @@ Mỗi lệnh là một dòng chữ in hoa, kết thúc bằng `\n`. Xe luôn tr�
 | `KPD x` | Kp khoảng cách (`kpDist`) | 0 … 50 | 8 |
 | `VB x` | Tốc độ cơ bản, rpm (`vBase`) | 0 … 250 | 120 |
 | `FFG x` | Chạy hở: PWM cho mỗi rpm mong muốn (`ffGain`) | 0 … 10 | 1,4 |
-| `FFM x` | Chạy hở: PWM nền để bánh bắt đầu quay (`ffMin`) | 0 … 600 | 60 |
+| `FFML x` | Chạy hở: PWM nền bánh trái (`ffMinL`) | 0 … 700 | 130 |
+| `FFMR x` | Chạy hở: PWM nền bánh phải (`ffMinR`) | 0 … 700 | 230 |
 | `TRL x` | Chạy hở: hệ số bù bánh trái (`trimL`) | 0,5 … 3 | 1 |
-| `TRR x` | Chạy hở: hệ số bù bánh phải (`trimR`) | 0,5 … 3 | 1,5 |
+| `TRR x` | Chạy hở: hệ số bù bánh phải (`trimR`) | 0,5 … 3 | 1 |
 
 Phản hồi: `OK KP1=50.00`. Giá trị ngoài khoảng: `ERR RANGE`.
 
-**Chạy hở** (`CTRL_OPEN_LOOP` = 1 trong `app_config.h`, đang bật vì chỉ còn một encoder FC-03 chạy được): vòng PI tốc độ bị bỏ qua, `KP2`/`KI2` không có tác dụng. PWM mỗi bánh = (`FFM` + `FFG` × rpm mong muốn) × `TRL`/`TRR`, giới hạn 0 … 1000. Xe lệch sang trái khi đi thẳng thì tăng `TRL` (hoặc giảm `TRR`). Có đủ hai encoder thì đặt `CTRL_OPEN_LOOP` = 0 và nạp lại.
+**Chạy hở** (`CTRL_OPEN_LOOP` = 1 trong `app_config.h`, đang bật vì chỉ còn một encoder FC-03 chạy được): vòng PI tốc độ bị bỏ qua, `KP2`/`KI2` không có tác dụng. PWM mỗi bánh = (`FFML`/`FFMR` + `FFG` × rpm mong muốn) × `TRL`/`TRR`, giới hạn 0 … 1000. Bánh nào cần PWM lớn hơn mới bắt đầu quay thì tăng PWM nền của bánh đó (bánh phải đang cần cao hơn vì kênh B của TB6612 hư một phần). Xe lệch sang trái khi đi thẳng thì tăng `FFML`/`TRL` (hoặc giảm `FFMR`/`TRR`). Có đủ hai encoder thì đặt `CTRL_OPEN_LOOP` = 0 và nạp lại.
 
 ControlTask áp dụng tham số mới qua `control_set_gains()` của Mảng 2 (`CONTROL_HAS_SET_GAINS` = 1, xem [`02`](02_giao_dien_module.md), mục 4, việc 7).
 

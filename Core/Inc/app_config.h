@@ -54,18 +54,20 @@
 #define DEF_VBASE           120.0f
 
 /* ----- Chạy hở: không dùng encoder để giữ tốc độ -----
- * 1: PWM = (FF_MIN + FF_GAIN * rpm_mong_muốn) * TRIM, bỏ qua vòng PI tốc độ.
+ * 1: PWM = (FF_MIN_x + FF_GAIN * rpm_mong_muốn) * TRIM_x, bỏ qua vòng PI tốc độ.
  *    Dùng khi encoder hỏng hoặc thiếu (hiện chỉ còn 1 FC-03 chạy được).
  * 0: vòng PI tốc độ dùng encoder như thiết kế (cần đủ 2 encoder). */
 #define CTRL_OPEN_LOOP          1
 /* Đo khi kê bánh (encoder còn tốt): PWM 150/250/350/500 -> 96/161/199/352 rpm,
  * khớp rpm ≈ 0,715 x (PWM - 30) -> FFG ≈ 1,4. FFM lấy 60 (dư cho tải trên sàn). */
 #define DEF_FF_GAIN           1.4f   /* PWM cho mỗi rpm mong muốn              */
-#define DEF_FF_MIN           60.0f   /* PWM nền để bánh thắng ma sát và bắt đầu quay */
+/* PWM nền riêng mỗi bánh. Trên sàn bánh trái (kênh A) bắt đầu quay từ khoảng
+ * 130; bánh phải (kênh B, TB6612 hư một phần) cần cao hơn hẳn: hai bánh cùng
+ * 228 xe lệch phải, 318/477 xe lệch trái -> bánh phải cần khoảng +100 PWM. */
+#define DEF_FF_MIN_L        130.0f   /* PWM nền bánh trái  */
+#define DEF_FF_MIN_R        230.0f   /* PWM nền bánh phải  */
 #define DEF_TRIM_L            1.00f  /* hệ số bù bánh trái: tăng nếu xe lệch sang trái */
-/* Bánh phải đứng yên ở PWM 228 trên sàn trong khi bánh trái quay (bánh quay
- * nhẹ, không cọ): động cơ phải cần PWM khởi động cao hơn. */
-#define DEF_TRIM_R            1.50f  /* hệ số bù bánh phải: tăng nếu xe lệch sang phải */
+#define DEF_TRIM_R            1.00f  /* hệ số bù bánh phải: tăng nếu xe lệch sang phải */
 
 /* ----- Chiều quay động cơ -----
  * 1: đảo chiều bánh đó trong tb6612_set_motor() để khớp cách nối dây A01/A02,

@@ -13,13 +13,14 @@ static PID_t pid_speed_R;
 
 static int8_t last_valid_err = 0;
 static float v_base = V_BASE_DEFAULT;
-static float ff_gain = DEF_FF_GAIN, ff_min = DEF_FF_MIN;
+static float ff_gain = DEF_FF_GAIN;
+static float ff_min_l = DEF_FF_MIN_L, ff_min_r = DEF_FF_MIN_R;
 static float trim_l  = DEF_TRIM_L,  trim_r = DEF_TRIM_R;
 
 // Tốc độ mong muốn (rpm) -> PWM của một bánh.
 // Chạy hở: PWM tính thẳng từ rpm, không cần encoder. Chạy kín: vòng PI tốc độ.
 static int16_t speed_to_pwm(PID_t *pid, float v_target, float rpm,
-                            float trim, float dt) {
+                            float ff_min, float trim, float dt) {
 #if CTRL_OPEN_LOOP
     (void)pid; (void)rpm; (void)dt;
     if (v_target <= 0.0f) return 0;
@@ -28,7 +29,7 @@ static int16_t speed_to_pwm(PID_t *pid, float v_target, float rpm,
     if (pwm < 0.0f)           pwm = 0.0f;
     return (int16_t)pwm;
 #else
-    (void)trim;
+    (void)ff_min; (void)trim;
     return (int16_t)pid_update(pid, v_target, rpm, dt);
 #endif
 }
@@ -66,9 +67,10 @@ void control_set_gains(float kp_line, float kd_line,
     v_base = vbase;
 }
 
-void control_set_open_loop(float gain, float min_pwm, float tl, float tr) {
-    ff_gain = gain;
-    ff_min  = min_pwm;
+void control_set_open_loop(float gain, float min_l, float min_r, float tl, float tr) {
+    ff_gain  = gain;
+    ff_min_l = min_l;
+    ff_min_r = min_r;
     trim_l  = tl;
     trim_r  = tr;
 }
@@ -101,8 +103,8 @@ void control_line_step(int8_t err, float rpmL, float rpmR,
     if (v_target_R < 0.0f) v_target_R = 0.0f;
 
     // Vòng trong: tính giá trị PWM cấp cho 2 bánh
-    *pwmL = speed_to_pwm(&pid_speed_L, v_target_L, rpmL, trim_l, dt);
-    *pwmR = speed_to_pwm(&pid_speed_R, v_target_R, rpmR, trim_r, dt);
+    *pwmL = speed_to_pwm(&pid_speed_L, v_target_L, rpmL, ff_min_l, trim_l, dt);
+    *pwmR = speed_to_pwm(&pid_speed_R, v_target_R, rpmR, ff_min_r, trim_r, dt);
 }
 
 void control_follow_step(float dist_cm, uint8_t fcL, uint8_t fcR,
@@ -129,6 +131,6 @@ void control_follow_step(float dist_cm, uint8_t fcL, uint8_t fcR,
     if (v_target_L < 0.0f) v_target_L = 0.0f;
     if (v_target_R < 0.0f) v_target_R = 0.0f;
 
-    *pwmL = speed_to_pwm(&pid_speed_L, v_target_L, rpmL, trim_l, dt);
-    *pwmR = speed_to_pwm(&pid_speed_R, v_target_R, rpmR, trim_r, dt);
+    *pwmL = speed_to_pwm(&pid_speed_L, v_target_L, rpmL, ff_min_l, trim_l, dt);
+    *pwmR = speed_to_pwm(&pid_speed_R, v_target_R, rpmR, ff_min_r, trim_r, dt);
 }

@@ -13,7 +13,8 @@ void control_set_gains(float kp_line, float kd_line,
                        float kp_dist, float vbase);
 
 // Hệ số chạy hở (CTRL_OPEN_LOOP = 1), chỉ ControlTask được gọi
-void control_set_open_loop(float ff_gain, float ff_min, float trim_l, float trim_r);
+void control_set_open_loop(float ff_gain, float ff_min_l, float ff_min_r,
+                           float trim_l, float trim_r);
 
 // 2 hàm nhóm trưởng yêu cầu ControlTask gọi
 void control_line_step(int8_t err, float rpmL, float rpmR,

@@ -52,7 +52,8 @@ static bool set_param(const char *name, float v)
         { "KPD", &gParams.kpDist, 0,  50 },
         { "VB",  &gParams.vBase,  0, 250 },
         { "FFG", &gParams.ffGain, 0,  10 },     /* chạy hở: PWM / rpm      */
-        { "FFM", &gParams.ffMin,  0, 600 },     /* chạy hở: PWM nền        */
+        { "FFML", &gParams.ffMinL, 0, 700 },    /* chạy hở: PWM nền trái   */
+        { "FFMR", &gParams.ffMinR, 0, 700 },    /* chạy hở: PWM nền phải   */
         { "TRL", &gParams.trimL,  0.5f, 3.0f }, /* chạy hở: bù bánh trái   */
         { "TRR", &gParams.trimR,  0.5f, 3.0f }, /* chạy hở: bù bánh phải   */
     };
@@ -96,8 +97,9 @@ static void handle_line(char *line)
                  (int)(p.kiSpd * 100),  (int)(p.kpDist * 100), (int)(p.vBase * 100));
         comm_send(out);
         snprintf(out, sizeof out,
-                 "P OPEN=%d FFG=%d FFM=%d TRL=%d TRR=%d (x100)\r\n",
-                 CTRL_OPEN_LOOP, (int)(p.ffGain * 100), (int)(p.ffMin * 100),
+                 "P OPEN=%d FFG=%d FFML=%d FFMR=%d TRL=%d TRR=%d (x100)\r\n",
+                 CTRL_OPEN_LOOP, (int)(p.ffGain * 100),
+                 (int)(p.ffMinL * 100), (int)(p.ffMinR * 100),
                  (int)(p.trimL * 100), (int)(p.trimR * 100));
         comm_send(out);
     }
