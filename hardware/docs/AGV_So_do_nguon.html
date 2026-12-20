@@ -82,14 +82,14 @@
   <div class="item">HC-SR04 siêu âm</div>
   <div class="item">Servo SG90</div>
   <div class="item">Còi (+) · qua S8050</div>
-  <div class="item hl">AMS1117 · VIN</div>
+  <div class="item hl">AMS1117 · chân 3 VIN</div>
 </div>
 
-<div class="abs box ams" style="left:1200px;top:240px;width:420px;height:96px">
-  <b>AMS1117-3.3</b><span>module Mini: VIN · OUT · GND · tối đa 800 mA</span></div>
+<div class="abs box ams" style="left:1200px;top:240px;width:420px;height:124px">
+  <b>AMS1117-3.3 (chip SOT-223)</b><span>chân 1 GND · 2 VOUT · 3 VIN (tab = VOUT)<br>tụ 10 µF ở VIN · tụ 22 µF ở VOUT · tối đa 800 mA</span></div>
 
-<div class="abs grp g33" style="left:1200px;top:384px;width:420px;height:376px">
-  <div class="gt">3,3 V · AMS1117 OUT</div>
+<div class="abs grp g33" style="left:1200px;top:404px;width:420px;height:376px">
+  <div class="gt">3,3 V · AMS1117 chân 2 VOUT</div>
   <div class="item">Dò line 5 mắt <i>60–100 mA</i></div>
   <div class="item">FC-51 × 2 <i>≈ 40 mA</i></div>
   <div class="item">Encoder FC-03 × 2 <i>≈ 30 mA</i></div>
@@ -98,7 +98,7 @@
   <div class="total">Tổng ≈ 150–200 mA · AMS1117 còn dư nhiều</div>
 </div>
 
-<div class="abs gnd">⏚&nbsp; <b>GND CHUNG:</b>&nbsp; pin (−) · LM2596 IN−/OUT− · AMS1117 GND · Blue Pill G · TB6612 GND · mọi module</div>
+<div class="abs gnd">⏚&nbsp; <b>GND CHUNG:</b>&nbsp; pin (−) · LM2596 IN−/OUT− · AMS1117 chân 1 GND · tụ (−) · Blue Pill G · TB6612 GND · mọi module</div>
 <div class="abs note">
   <span><b>Chưa có AMS1117 (tạm thời):</b> FC-03 và OLED chuyển sang 5 V; chân 3.3 của Blue Pill chỉ nuôi dò line + TB6612 VCC;
   rút FC-51 khi chạy dò line (M1). Chi tiết: Tut.md mục 1.3.</span></div>
@@ -121,10 +121,10 @@
     <!-- 5 V -> AMS1117 -->
     <path d="M1110,598 H1160 V288 H1194" marker-end="url(#a)"/>
     <!-- AMS1117 -> đường 3,3 V -->
-    <path d="M1410,336 V378" marker-end="url(#a)"/>
+    <path d="M1410,364 V398" marker-end="url(#a)"/>
   </g>
   <!-- chân 3.3 Blue Pill: KHÔNG nối vào đường 3,3 V -->
-  <path d="M730,805 H1410 V766" fill="none" stroke="#c62828" stroke-width="2.5" stroke-dasharray="9 7"/>
+  <path d="M730,805 H1410 V786" fill="none" stroke="#c62828" stroke-width="2.5" stroke-dasharray="9 7"/>
   <g stroke="#c62828" stroke-width="5" stroke-linecap="round">
     <path d="M1000,789 L1032,821"/><path d="M1032,789 L1000,821"/>
   </g>
