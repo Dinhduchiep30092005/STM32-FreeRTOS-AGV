@@ -219,7 +219,10 @@ class BleSerial:
         self._queue = queue
         self.rx = queue.Queue()
         self.connected = False
+        self.closing = False
         self.client = None
+        self.target, self.timeout = target, timeout
+        self._next_retry = 0.0
         self.loop = asyncio.new_event_loop()
         threading.Thread(target=self.loop.run_forever, daemon=True).start()
         fut = asyncio.run_coroutine_threadsafe(self._connect(target, timeout), self.loop)
@@ -237,6 +240,11 @@ class BleSerial:
         if dev is None:
             raise RuntimeError(f"Không tìm thấy thiết bị BLE '{target}'. Xe đã bật chưa? "
                                "Chạy --ble-scan để xem các thiết bị quanh đây.")
+        if self.client is not None:                 # kết nối cũ (đã rớt): dọn trước khi nối lại
+            try:
+                await self.client.disconnect()
+            except Exception:
+                pass
         self.client = BleakClient(dev, disconnected_callback=self._on_disconnect)
         await self.client.connect()
         char = self.client.services.get_characteristic(BLE_UART_CHAR)
@@ -258,12 +266,25 @@ class BleSerial:
     def in_waiting(self):
         return 0
 
+    def _try_reconnect(self):
+        """Gọi từ luồng đọc: mất kết nối thì thử nối lại, mỗi 3 s một lần."""
+        if self.closing or time.monotonic() < self._next_retry:
+            return
+        self._next_retry = time.monotonic() + 3.0
+        print("Mất kết nối BLE, đang kết nối lại...")
+        fut = self._asyncio.run_coroutine_threadsafe(self._connect(self.target, self.timeout), self.loop)
+        try:
+            fut.result(self.timeout + 20)
+            print("Đã kết nối lại BLE.")
+        except Exception as e:
+            print(f"Chưa kết nối lại được ({e!r}). Thử lại sau 3 s.")
+
     def read(self, n=1):
         try:
             chunks = [self.rx.get(timeout=0.2)]
         except self._queue.Empty:
             if not self.connected:
-                raise ConnectionError("BLE đã ngắt kết nối")
+                self._try_reconnect()
             return b""
         while True:
             try:
@@ -273,14 +294,23 @@ class BleSerial:
 
     def write(self, data):
         if not self.connected:
-            raise ConnectionError("BLE đã ngắt kết nối")
+            raise ConnectionError("BLE đang mất kết nối, script đang tự kết nối lại; gửi lại sau vài giây")
         for i in range(0, len(data), 20):      # gói BLE mặc định tối đa 20 byte
             fut = self._asyncio.run_coroutine_threadsafe(
                 self.client.write_gatt_char(BLE_UART_CHAR, data[i:i + 20],
                                             response=self._write_response), self.loop)
-            fut.result(5)
+            try:
+                fut.result(5)
+            except TimeoutError:
+                fut.cancel()
+                raise TimeoutError("module BLE không xác nhận lệnh trong 5 s") from None
+
+    @property
+    def is_open(self):
+        return not self.closing
 
     def close(self):
+        self.closing = True
         if self.client is not None and self.connected:
             fut = self._asyncio.run_coroutine_threadsafe(self.client.disconnect(), self.loop)
             try:
@@ -537,7 +567,7 @@ def run_live(args):
             with write_lock:
                 ser.write((cmd + "\n").encode("ascii", errors="replace"))
         except Exception as e:
-            print(f"Gửi lệnh lỗi: {e}")
+            print(f"Gửi lệnh lỗi: {e!r}")
 
     try:
         if args.save:   # ghi trong --duration giây rồi lưu hình, không mở cửa sổ
