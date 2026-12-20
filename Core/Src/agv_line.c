@@ -5,11 +5,24 @@ AGV_LineSample AGV_Line_Read(void)
     const int8_t weights[5] = {-2,-1,0,1,2};
     /* Vị trí line ở lần đọc trước. Chỉ SensorTask gọi hàm này nên biến static an toàn. */
     static float last_error = 0.0f;
+    /* Lọc chống dội từng mắt: chỉ nhận trạng thái mới khi LINE_DEBOUNCE_N lần đọc
+     * liên tiếp (mỗi lần 10 ms) cùng cho kết quả đó. Khi động cơ kéo dòng lớn,
+     * nhiễu trên nguồn/GND làm một mắt lật sai trong một mẫu lẻ; line thật đi
+     * qua thì vẫn được nhận sau 20-30 ms. */
+    static bool    stable[5];
+    static uint8_t diff[5];
     AGV_LineSample out = {0};
     bool det[5];
     for (uint32_t i=0; i<5; ++i) {
-        det[i] = HAL_GPIO_ReadPin(AGV_LINE_PORT,pins[i]) == AGV_LINE_ACTIVE;
-        if (det[i]) out.bits |= (uint8_t)(1U << (4U-i));   /* bits giữ nguyên số đọc thô */
+        bool raw = HAL_GPIO_ReadPin(AGV_LINE_PORT,pins[i]) == AGV_LINE_ACTIVE;
+        if (raw == stable[i]) {
+            diff[i] = 0;
+        } else if (++diff[i] >= LINE_DEBOUNCE_N) {
+            stable[i] = raw;
+            diff[i] = 0;
+        }
+        det[i] = stable[i];
+        if (det[i]) out.bits |= (uint8_t)(1U << (4U-i));   /* bits sau khi lọc */
     }
 
     /* Cả 5 mắt đều đen: một vạch line không phủ hết 5 mắt, nên đây là cảm biến

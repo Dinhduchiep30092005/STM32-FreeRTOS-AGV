@@ -97,6 +97,7 @@ static void handle_line(char *line)
         if (e1 == line + 3 || e2 == e1 || l < -1000 || l > 1000 || r < -1000 || r > 1000) {
             comm_send("ERR RANGE\r\n");
         } else {
+            xEventGroupClearBits(egSystem, EVT_ESTOP);   /* sau S vẫn thử được */
             gManualL = (int16_t)l;
             gManualR = (int16_t)r;
             gManualUntil = xTaskGetTickCount() + pdMS_TO_TICKS(MANUAL_TEST_MS);
