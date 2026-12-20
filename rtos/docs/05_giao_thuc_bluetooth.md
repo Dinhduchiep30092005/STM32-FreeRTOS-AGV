@@ -76,12 +76,12 @@ Mỗi lệnh là một dòng chữ in hoa, kết thúc bằng `\n`. Xe luôn tr�
 
 | Lệnh | Tham số (trường trong `gParams`) | Khoảng hợp lệ | Mặc định (`control_init`) |
 |---|---|---|---|
-| `KP1 x` | Kp vòng ngoài bám line (`kpLine`) | 0 … 200 | 90 |
+| `KP1 x` | Kp vòng ngoài bám line (`kpLine`) | 0 … 200 | 50 |
 | `KD1 x` | Kd vòng ngoài (`kdLine`) | 0 … 50 | 3,5 |
 | `KP2 x` | Kp vòng trong tốc độ bánh (`kpSpd`) | 0 … 50 | 7,5 |
 | `KI2 x` | Ki vòng trong (`kiSpd`) | 0 … 50 | 1,2 |
 | `KPD x` | Kp khoảng cách (`kpDist`) | 0 … 50 | 8 |
-| `VB x` | Tốc độ cơ bản, rpm (`vBase`) | 0 … 250 | 120 |
+| `VB x` | Tốc độ cơ bản, rpm (`vBase`) | 0 … 250 | 80 |
 | `FFG x` | Chạy hở: PWM cho mỗi rpm mong muốn (`ffGain`) | 0 … 10 | 1,4 |
 | `FFML x` | Chạy hở: PWM nền bánh trái (`ffMinL`) | 0 … 700 | 130 |
 | `FFMR x` | Chạy hở: PWM nền bánh phải (`ffMinR`) | 0 … 700 | 200 |
@@ -329,7 +329,7 @@ Ghi chú:
 | # | Gửi | Mong đợi | Đạt |
 |---|---|---|---|
 | 1 | (bật nguồn, kết nối) | Nhận `AGV READY` | ☐ |
-| 2 | `GET` | Dòng `P KP1=9000 KD1=350 ...` khớp `app_config.h` | ☐ |
+| 2 | `GET` | Dòng `P KP1=5000 KD1=350 ...` khớp `app_config.h` | ☐ |
 | 3 | `KP1 50` rồi `GET` | `OK KP1=50.00`, `GET` thấy `KP1=5000` | ☐ |
 | 4 | `KP1 999` | `ERR RANGE`, giá trị không đổi | ☐ |
 | 5 | `ABC`; `KP1 ABC`; `KP1 NAN` | `ERR CMD`; `ERR RANGE`; `ERR RANGE` (giá trị không đổi) | ☐ |

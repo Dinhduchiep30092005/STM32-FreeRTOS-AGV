@@ -46,12 +46,12 @@
 #define RANGE_STALE_MS        150   /* qRange: hơn 2 chu kỳ sonar (60 ms)   */
 
 /* ----- Tham số mặc định (khớp control_init của Mảng 2) ----- */
-#define DEF_KP_LINE          90.0f   /* 45 rẽ quá yếu khi chạy hở: cua phải bị trôi ra khỏi line */
+#define DEF_KP_LINE          50.0f   /* chỉnh trên sàn với VB 80: 90 bẻ lái quá gắt trên đường thẳng */
 #define DEF_KD_LINE           3.5f
 #define DEF_KP_SPD            7.5f
 #define DEF_KI_SPD            1.2f
 #define DEF_KP_DIST           8.0f
-#define DEF_VBASE           120.0f
+#define DEF_VBASE            80.0f   /* chạy hở trên sàn: 120 quá nhanh để kịp vào cua */
 
 /* ----- Chạy hở: không dùng encoder để giữ tốc độ -----
  * 1: PWM = (FF_MIN_x + FF_GAIN * rpm_mong_muốn) * TRIM_x, bỏ qua vòng PI tốc độ.

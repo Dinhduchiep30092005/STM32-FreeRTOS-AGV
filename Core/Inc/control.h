@@ -2,6 +2,7 @@
 #define CONTROL_H
 
 #include <stdint.h>
+#include <stdbool.h>
 #include "pid.h"
 
 void control_init(void);
@@ -17,7 +18,8 @@ void control_set_open_loop(float ff_gain, float ff_min_l, float ff_min_r,
                            float trim_l, float trim_r);
 
 // 2 hàm nhóm trưởng yêu cầu ControlTask gọi
-void control_line_step(int8_t err, float rpmL, float rpmR,
+// err: vị trí line -2.0 (trái) .. +2.0 (phải), bước 0.5; valid = false khi mất line
+void control_line_step(float err, bool valid, float rpmL, float rpmR,
                        float dt, int16_t *pwmL, int16_t *pwmR);
 
 void control_follow_step(float dist_cm, uint8_t fcL, uint8_t fcR,

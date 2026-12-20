@@ -1,7 +1,7 @@
 #include "control.h"
 #include "app_config.h"
 
-#define V_BASE_DEFAULT     120.0f   // Vận tốc đặt thẳng cơ bản (rpm)
+#define V_BASE_DEFAULT     DEF_VBASE // Vận tốc đặt thẳng cơ bản (rpm), xem app_config.h
 #define MAX_PWM            1000     // Giới hạn độ rộng xung PWM (0 - 1000)
 #define LOST_LINE_SEARCH_V 60.0f    // Tốc độ xoay tại chỗ tìm line khi mất vạch
 
@@ -11,7 +11,7 @@ static PID_t pid_dist;
 static PID_t pid_speed_L;
 static PID_t pid_speed_R;
 
-static int8_t last_valid_err = 0;
+static float last_valid_err = 0.0f;
 static float v_base = V_BASE_DEFAULT;
 static float ff_gain = DEF_FF_GAIN;
 static float ff_min_l = DEF_FF_MIN_L, ff_min_r = DEF_FF_MIN_R;
@@ -50,7 +50,7 @@ void control_reset_all(void) {
     pid_reset(&pid_dist);
     pid_reset(&pid_speed_L);
     pid_reset(&pid_speed_R);
-    last_valid_err = 0;
+    last_valid_err = 0.0f;
 }
 
 // Chỉ ControlTask được gọi. Không reset tích phân để xe không giật khi đổi hệ số.
@@ -75,14 +75,14 @@ void control_set_open_loop(float gain, float min_l, float min_r, float tl, float
     trim_r  = tr;
 }
 
-void control_line_step(int8_t err, float rpmL, float rpmR,
+void control_line_step(float err, bool valid, float rpmL, float rpmR,
                        float dt, int16_t *pwmL, int16_t *pwmR) {
     float v_target_L = 0.0f;
     float v_target_R = 0.0f;
 
-    // Xử lý khi mất line (err = 99 hoặc -99)
-    if (err == 99 || err == -99) {
-        if (last_valid_err < 0) {
+    // Xử lý khi mất line
+    if (!valid) {
+        if (last_valid_err < 0.0f) {
             // Encoder một kênh không biết chiều quay nên không đặt tốc độ âm:
             // một bánh đứng yên, bánh kia chạy để xoay về phía line vừa mất
             v_target_L = 0.0f;
@@ -94,7 +94,8 @@ void control_line_step(int8_t err, float rpmL, float rpmR,
     } else {
         last_valid_err = err;
         // u_steer cùng dấu với err: err > 0 (line bên phải) -> bánh trái nhanh hơn
-        float u_steer = pid_update(&pid_line, (float)err, 0.0f, dt);
+        // err là số lẻ (bước 0.5): lệch nửa mắt chỉ chỉnh nửa mức, không bị làm tròn lên 1
+        float u_steer = pid_update(&pid_line, err, 0.0f, dt);
         v_target_L = v_base + u_steer;
         v_target_R = v_base - u_steer;
     }

@@ -74,6 +74,7 @@ void app_rtos_init(void)
 }
 
 /* ===================== ControlTask (P5, 10 ms) ===================== */
+/* Chỉ để ghi vào qCtrl.errSent (gỡ lỗi); bộ điều khiển nhận thẳng float. */
 static int8_t line_to_err(const AGV_LineSample *l)
 {
     if (!l->valid) return LINE_LOST_CODE;
@@ -135,7 +136,7 @@ static void ControlTask(void *arg)
             control_reset_all();
         } else if (mode & MODE_LINE) {
             out.errSent = line_to_err(&s.line);
-            control_line_step(out.errSent, s.rpmL, s.rpmR, dt, &pwmL, &pwmR);
+            control_line_step(s.line.error, s.line.valid, s.rpmL, s.rpmR, dt, &pwmL, &pwmR);
         } else if (r.sonar.valid) {                  /* MODE_FOLLOW, có mục tiêu */
             control_follow_step(r.sonar.distance_cm,
                                 r.fc.left_detected, r.fc.right_detected,

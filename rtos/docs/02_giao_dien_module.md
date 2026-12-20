@@ -73,9 +73,15 @@ Giá trị mặc định lấy đúng từ `control_init()` của Mảng 2: `kpL
 
 ## 3. Chuyển đổi dữ liệu giữa các mảng
 
-### 3.1. Line: float → `int8_t` của `control_line_step`
+### 3.1. Line: `control_line_step` nhận `float err` + `bool valid`
 
-`control_line_step()` nhận `int8_t err` và quy ước `99` / `−99` là mất line. ControlTask chuyển như sau:
+**Đã đổi (việc 8):** `control_line_step(float err, bool valid, ...)` nhận thẳng `line.error` (−2,0 … +2,0, bước 0,5) và `line.valid`. Chạy trên sàn cho thấy làm tròn `+0,5` thành `+1` khiến xe bẻ lái hết mức ngay trên đoạn thẳng. ControlTask gọi:
+
+```c
+control_line_step(s.line.error, s.line.valid, s.rpmL, s.rpmR, dt, &pwmL, &pwmR);
+```
+
+`line_to_err()` dưới đây chỉ còn dùng để ghi `qCtrl.errSent` (gỡ lỗi). Bản cũ:
 
 ```c
 #define LINE_LOST_CODE  99
@@ -88,7 +94,7 @@ static int8_t line_to_err(const AGV_LineSample *l)
 }
 ```
 
-Làm tròn sẽ mất độ mịn ±0,5 và ±1,5 của trung bình trọng số. Mảng 2 nên đổi tham số sang `float err` + `bool valid` (mục 4, việc 8).
+Làm tròn sẽ mất độ mịn ±0,5 và ±1,5 của trung bình trọng số, nên đã bỏ (xem trên).
 
 ### 3.2. Encoder: làm mượt rpm trong SensorTask
 
