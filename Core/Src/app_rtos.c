@@ -201,14 +201,15 @@ static void SensorTask(void *arg)
 
         /* Cả 5 mắt đen quá LINE_ALL_BLACK_STOP_MS khi đang bám line: cảm biến
          * không còn thấy mặt sàn, dừng xe (gửi lệnh M0 cho ModeTask đúng một lần). */
+        /* Đếm cả lúc chưa bám line: nếu đã đen từ trước khi gửi M1 (xe đang bị
+         * nhấc lên) thì M1 cũng dừng ngay. Gửi M0 mỗi chu kỳ cho tới khi rời
+         * MODE_LINE; ModeTask (P3) xử lý ngay nên hàng đợi không bị đầy. */
         if (s.line.bits == 0x1FU) {
-            if (allBlackMs < LINE_ALL_BLACK_STOP_MS) {
-                allBlackMs += SENSOR_PERIOD_MS;
-                if (allBlackMs >= LINE_ALL_BLACK_STOP_MS
-                    && (xEventGroupGetBits(egSystem) & MODE_LINE)) {
-                    ModeCmd_t c = CMD_MODE_IDLE;
-                    (void)xQueueSend(qMode, &c, 0);
-                }
+            if (allBlackMs < LINE_ALL_BLACK_STOP_MS) allBlackMs += SENSOR_PERIOD_MS;
+            if (allBlackMs >= LINE_ALL_BLACK_STOP_MS
+                && (xEventGroupGetBits(egSystem) & MODE_LINE)) {
+                ModeCmd_t c = CMD_MODE_IDLE;
+                (void)xQueueSend(qMode, &c, 0);
             }
         } else {
             allBlackMs = 0;
