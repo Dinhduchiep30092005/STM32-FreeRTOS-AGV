@@ -67,7 +67,7 @@ Mục 1.2 cho biết chân tín hiệu của STM32. Mục này bổ sung phần 
 | Từ | Đến | Ghi chú |
 |---|---|---|
 | Khay pin (+) | Công tắc | |
-| Công tắc | LM2596 IN+ và TB6612 VM | Tụ 470–1000 µF giữa VM và GND, đặt sát TB6612 |
+| Công tắc | LM2596 IN+ và TB6612 VM | 2 tụ hóa 220 µF 50 V mắc song song (C1, C4) giữa VM và GND, đặt sát TB6612. Thiếu tụ: động cơ khởi động làm sụt nguồn, module BLE rớt kết nối |
 | Khay pin (−) | LM2596 IN− và GND chung | |
 | LM2596 OUT+ | Chân 5V Blue Pill, servo, HC-SR04, HC-05, còi (+), **AMS1117 VIN** | Chỉnh đúng 5,0 V **trước khi** nối tải |
 | LM2596 OUT− | GND chung | |
@@ -178,7 +178,7 @@ Bánh nào quay ngược chiều thì đổi hai dây của động cơ đó, kh
 
 | Chân HC-05 | Nối với | Ghi chú |
 |---|---|---|
-| VCC | 5 V từ LM2596 | Module có đế ổn áp, chịu 3,6–6 V |
+| VCC | 5 V từ LM2596 | Module có đế ổn áp, chịu 3,6–6 V. Thêm tụ hóa 220 µF (C5) giữa VCC và GND, sát module: giữ nguồn khi động cơ khởi động |
 | GND | GND chung | |
 | TXD | PA10 (USART1_RX) | Mức 3,3 V, nối thẳng |
 | RXD | PA9 (USART1_TX) | Mức 3,3 V, nối thẳng |
