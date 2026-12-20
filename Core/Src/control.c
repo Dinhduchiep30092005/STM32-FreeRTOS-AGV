@@ -3,7 +3,7 @@
 
 #define V_BASE_DEFAULT     DEF_VBASE // Vận tốc đặt thẳng cơ bản (rpm), xem app_config.h
 #define MAX_PWM            1000     // Giới hạn độ rộng xung PWM (0 - 1000)
-#define LOST_LINE_SEARCH_V 60.0f    // Tốc độ xoay tại chỗ tìm line khi mất vạch
+#define LOST_LINE_SEARCH_V LINE_SEARCH_V   // Tốc độ bánh ngoài khi xoay tìm line (app_config.h)
 
 // Khai báo 4 bộ PID nội bộ
 static PID_t pid_line;

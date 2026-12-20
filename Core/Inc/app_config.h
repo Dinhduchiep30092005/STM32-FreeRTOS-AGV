@@ -41,11 +41,12 @@
 
 /* ----- Máy trạng thái ----- */
 #define STOP_RESUME_MS       1000
-#define LINE_LOST_IDLE_MS    2000
+#define LINE_LOST_IDLE_MS    4000 /* mất line lâu hơn mức này -> IDLE (2 s chưa đủ để xoay về line) */
+#define LINE_SEARCH_V       140.0f /* rpm bánh ngoài khi xoay tìm line (PWM ~400); 60 quá chậm, xe trôi xa */
 #define LINE_ALL_BLACK_STOP_MS 500 /* cả 5 mắt đen lâu hơn mức này khi bám line -> về IDLE */
 #define LINE_LOST_HOLD_MS     200 /* line vừa mất: giữ hướng rẽ cũ trong khoảng này rồi mới tìm line */
 #define LINE_INNER_MIN_FRAC  0.25f /* bánh trong giữ >= 25% tốc độ tiến; chỉ khi chỉ còn S1/S5 (err = ±2) mới được dừng */
-#define LINE_CURVE_SLOW_FRAC 0.5f  /* giảm tốc khi vào cua: lệch 2 mắt còn 50% tốc độ tiến */
+#define LINE_CURVE_SLOW_FRAC 0.7f  /* giảm tốc khi vào cua: lệch 2 mắt còn 30% tốc độ tiến */
 #define LINE_SPIN_STOP_MS    1500 /* chỉ còn S1/S5 (bánh trong đứng) liên tục lâu hơn mức này -> dừng xe */
 #define MANUAL_TEST_MS       3000 /* lệnh MT <trái> <phải>: chạy động cơ trực tiếp, tự dừng sau mức này */
 #define SOFT_START_MS         300 /* vào LINE/FOLLOW: PWM tăng dần từ 0 trong khoảng này (bánh xoay kịp quay thẳng) */
@@ -53,7 +54,7 @@
 #define RANGE_STALE_MS        150   /* qRange: hơn 2 chu kỳ sonar (60 ms)   */
 
 /* ----- Tham số mặc định (khớp control_init của Mảng 2) ----- */
-#define DEF_KP_LINE          45.0f   /* có giảm tốc khi vào cua nên không cần KP1 cao (60 lắc trên đường thẳng) */
+#define DEF_KP_LINE          55.0f   /* có giảm tốc khi vào cua; 55 không lắc trên đường thẳng, 45 rẽ chưa đủ */
 #define DEF_KD_LINE           8.0f   /* dập lắc khi line dịch nhanh */
 #define DEF_KP_SPD            7.5f
 #define DEF_KI_SPD            1.2f

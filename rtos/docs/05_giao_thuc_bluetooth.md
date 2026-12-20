@@ -77,7 +77,7 @@ Mỗi lệnh là một dòng chữ in hoa, kết thúc bằng `\n`. Xe luôn tr�
 
 | Lệnh | Tham số (trường trong `gParams`) | Khoảng hợp lệ | Mặc định (`control_init`) |
 |---|---|---|---|
-| `KP1 x` | Kp vòng ngoài bám line (`kpLine`) | 0 … 200 | 45 |
+| `KP1 x` | Kp vòng ngoài bám line (`kpLine`) | 0 … 200 | 55 |
 | `KD1 x` | Kd vòng ngoài (`kdLine`) | 0 … 50 | 8 |
 | `KP2 x` | Kp vòng trong tốc độ bánh (`kpSpd`) | 0 … 50 | 7,5 |
 | `KI2 x` | Ki vòng trong (`kiSpd`) | 0 … 50 | 1,2 |
@@ -330,7 +330,7 @@ Ghi chú:
 | # | Gửi | Mong đợi | Đạt |
 |---|---|---|---|
 | 1 | (bật nguồn, kết nối) | Nhận `AGV READY` | ☐ |
-| 2 | `GET` | Dòng `P KP1=4500 KD1=800 ...` khớp `app_config.h` | ☐ |
+| 2 | `GET` | Dòng `P KP1=5500 KD1=800 ...` khớp `app_config.h` | ☐ |
 | 3 | `KP1 50` rồi `GET` | `OK KP1=50.00`, `GET` thấy `KP1=5000` | ☐ |
 | 4 | `KP1 999` | `ERR RANGE`, giá trị không đổi | ☐ |
 | 5 | `ABC`; `KP1 ABC`; `KP1 NAN` | `ERR CMD`; `ERR RANGE`; `ERR RANGE` (giá trị không đổi) | ☐ |

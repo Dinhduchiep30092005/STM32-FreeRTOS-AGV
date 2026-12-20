@@ -13,7 +13,8 @@
 #define AGV_LINE_3         GPIO_PIN_3
 #define AGV_LINE_4         GPIO_PIN_4  /* rightmost */
 #define AGV_LINE_ACTIVE    GPIO_PIN_RESET /* calibration may change */
-#define LINE_DEBOUNCE_N    3   /* số lần đọc liên tiếp (10 ms/lần) để nhận trạng thái mới của một mắt */
+#define LINE_DEBOUNCE_N    1   /* số lần đọc liên tiếp (10 ms/lần) để nhận trạng thái mới; 1 = tắt lọc
+                                  (lọc làm xe phản ứng chậm ở cua; bật lại 2-3 nếu cảm biến chập chờn) */
 
 #define AGV_ENCODER_L_PORT GPIOB
 #define AGV_ENCODER_L_PIN  GPIO_PIN_6   /* EXTI rising */
