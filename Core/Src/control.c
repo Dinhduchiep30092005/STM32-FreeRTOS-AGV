@@ -102,9 +102,12 @@ void control_line_step(float err, bool valid, float rpmL, float rpmR,
         lost_s = 0.0f;
     }
 
-    // Xử lý khi mất line
+    // Xử lý khi mất line: xoay về phía line vừa mất; tìm quá LINE_SEARCH_FLIP_MS
+    // mà chưa thấy thì đổi sang phía ngược lại (xe có thể đã cắt ngang qua line,
+    // khi đó line nằm ở phía kia).
     if (!valid) {
-        if (last_valid_err < 0.0f) {
+        bool flip = (lost_s * 1000.0f >= (float)LINE_SEARCH_FLIP_MS);
+        if ((last_valid_err < 0.0f) != flip) {
             // Encoder một kênh không biết chiều quay nên không đặt tốc độ âm:
             // một bánh đứng yên, bánh kia chạy để xoay về phía line vừa mất
             v_target_L = 0.0f;
