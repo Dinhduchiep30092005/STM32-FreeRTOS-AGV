@@ -52,12 +52,12 @@
 #define RANGE_STALE_MS        150   /* qRange: hơn 2 chu kỳ sonar (60 ms)   */
 
 /* ----- Tham số mặc định (khớp control_init của Mảng 2) ----- */
-#define DEF_KP_LINE          45.0f   /* chỉnh trên sàn (VB 65, hai bánh cân): 70 lắc và lố khỏi line */
-#define DEF_KD_LINE           8.0f   /* dập lắc khi line dịch nhanh */
+#define DEF_KP_LINE          60.0f   /* chỉnh trên sàn: qua được khúc cua gắt, chỉ hơi lắc */
+#define DEF_KD_LINE          12.0f   /* dập lắc khi line dịch nhanh */
 #define DEF_KP_SPD            7.5f
 #define DEF_KI_SPD            1.2f
 #define DEF_KP_DIST           8.0f
-#define DEF_VBASE            65.0f   /* chạy hở trên sàn: nhanh hơn thì lố khi chỉnh lái */
+#define DEF_VBASE            55.0f   /* chạy hở trên sàn: nhanh hơn thì văng ra ở khúc cua gắt */
 
 /* ----- Chạy hở: không dùng encoder để giữ tốc độ -----
  * 1: PWM = (FF_MIN_x + FF_GAIN * rpm_mong_muốn) * TRIM_x, bỏ qua vòng PI tốc độ.
