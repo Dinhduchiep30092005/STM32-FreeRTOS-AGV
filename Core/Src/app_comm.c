@@ -85,7 +85,25 @@ static void handle_line(char *line)
     if      (strcmp(line, "M0") == 0) send_mode_cmd(CMD_MODE_IDLE,   "OK M0\r\n");
     else if (strcmp(line, "M1") == 0) send_mode_cmd(CMD_MODE_LINE,   "OK M1\r\n");
     else if (strcmp(line, "M2") == 0) send_mode_cmd(CMD_MODE_FOLLOW, "OK M2\r\n");
-    else if (strcmp(line, "S")  == 0) send_mode_cmd(CMD_ESTOP,       "OK STOP\r\n");
+    else if (strcmp(line, "S")  == 0) {
+        gManualUntil = xTaskGetTickCount();          /* hủy lệnh thử MT */
+        send_mode_cmd(CMD_ESTOP, "OK STOP\r\n");
+    }
+    else if (strncmp(line, "MT ", 3) == 0) {
+        /* MT <pwmTrái> <pwmPhải>: thử động cơ trực tiếp khi IDLE, tự dừng sau MANUAL_TEST_MS */
+        char *e1, *e2;
+        long l = strtol(line + 3, &e1, 10);
+        long r = strtol(e1, &e2, 10);
+        if (e1 == line + 3 || e2 == e1 || l < -1000 || l > 1000 || r < -1000 || r > 1000) {
+            comm_send("ERR RANGE\r\n");
+        } else {
+            gManualL = (int16_t)l;
+            gManualR = (int16_t)r;
+            gManualUntil = xTaskGetTickCount() + pdMS_TO_TICKS(MANUAL_TEST_MS);
+            snprintf(out, sizeof out, "OK MT %ld %ld\r\n", l, r);
+            comm_send(out);
+        }
+    }
     else if (strcmp(line, "T1") == 0) { telemetryOn = true;  comm_send("OK T1\r\n"); }
     else if (strcmp(line, "T0") == 0) { telemetryOn = false; comm_send("OK T0\r\n"); }
     else if (strcmp(line, "GET") == 0) {

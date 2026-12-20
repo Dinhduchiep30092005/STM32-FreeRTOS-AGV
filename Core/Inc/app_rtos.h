@@ -37,6 +37,10 @@ extern SemaphoreHandle_t    semEcho, mtxParams;
 extern EventGroupHandle_t   egSystem;
 extern StreamBufferHandle_t sbUartRx;
 extern Params_t             gParams;   /* chỉ truy cập khi giữ mtxParams */
+/* Lệnh thử động cơ MT (chỉ khi IDLE): CommTask ghi, ControlTask đọc. Ghi
+ * gManualUntil SAU CÙNG; mỗi biến 16/32 bit đọc ghi nguyên tử trên Cortex-M3. */
+extern volatile int16_t      gManualL, gManualR;
+extern volatile TickType_t   gManualUntil;
 
 void ModeTask(void *arg);   /* app_mode.c */
 void CommTask(void *arg);   /* app_comm.c */

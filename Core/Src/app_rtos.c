@@ -12,6 +12,8 @@ SemaphoreHandle_t    semEcho, mtxParams;
 EventGroupHandle_t   egSystem;
 StreamBufferHandle_t sbUartRx;
 Params_t             gParams;
+volatile int16_t     gManualL, gManualR;
+volatile TickType_t  gManualUntil;
 
 static uint8_t uartRxByte;
 static volatile bool echoRose;   /* ISR đặt khi Echo lên, SonarTask xóa trước mỗi lần đo */
@@ -132,7 +134,16 @@ static void ControlTask(void *arg)
         int16_t pwmL = 0, pwmR = 0;
         memset(&out, 0, sizeof out);
 
-        if (stop) {
+        /* Lệnh thử MT: chỉ khi IDLE (không LINE/FOLLOW, không STOP), không ESTOP */
+        bool manual = !(mode & (MODE_LINE | MODE_FOLLOW | MODE_STOP))
+                   && !(ev & EVT_ESTOP)
+                   && (int32_t)(gManualUntil - now) > 0;
+
+        if (manual) {
+            control_reset_all();
+            pwmL = gManualL;
+            pwmR = gManualR;
+        } else if (stop) {
             control_reset_all();
         } else if (mode & MODE_LINE) {
             out.errSent = line_to_err(&s.line);
