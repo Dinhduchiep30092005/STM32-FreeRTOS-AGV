@@ -19,6 +19,10 @@ void control_set_open_loop(float ff_gain, float ff_min_l, float ff_min_r,
 
 // 2 hàm nhóm trưởng yêu cầu ControlTask gọi
 // err: vị trí line -2.0 (trái) .. +2.0 (phải), bước 0.5; valid = false khi mất line
+// true khi xe rẽ hết mức quá LINE_SPIN_STOP_MS (đang xoay mãi): ControlTask dừng xe.
+// control_reset_all() xóa cờ.
+bool control_line_stuck(void);
+
 void control_line_step(float err, bool valid, float rpmL, float rpmR,
                        float dt, int16_t *pwmL, int16_t *pwmR);
 

@@ -44,6 +44,8 @@
 #define LINE_LOST_IDLE_MS    2000
 #define LINE_ALL_BLACK_STOP_MS 500 /* cả 5 mắt đen lâu hơn mức này khi bám line -> về IDLE */
 #define LINE_LOST_HOLD_MS     200 /* line vừa mất: giữ hướng rẽ cũ trong khoảng này rồi mới tìm line */
+#define LINE_INNER_MIN_FRAC  0.25f /* bánh trong cua luôn giữ >= 25% VB: rẽ vòng cung, không xoay tại chỗ */
+#define LINE_SPIN_STOP_MS    1500 /* lệch >= 1.5 mắt liên tục lâu hơn mức này -> dừng xe (xoay mãi) */
 #define SENSOR_STALE_MS        50   /* dữ liệu cũ hơn mức này -> dừng xe */
 #define RANGE_STALE_MS        150   /* qRange: hơn 2 chu kỳ sonar (60 ms)   */
 

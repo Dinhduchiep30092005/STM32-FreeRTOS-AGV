@@ -137,6 +137,10 @@ static void ControlTask(void *arg)
         } else if (mode & MODE_LINE) {
             out.errSent = line_to_err(&s.line);
             control_line_step(s.line.error, s.line.valid, s.rpmL, s.rpmR, dt, &pwmL, &pwmR);
+            if (control_line_stuck()) {              /* xe xoay mãi: về IDLE */
+                ModeCmd_t c = CMD_MODE_IDLE;
+                (void)xQueueSend(qMode, &c, 0);
+            }
         } else if (r.sonar.valid) {                  /* MODE_FOLLOW, có mục tiêu */
             control_follow_step(r.sonar.distance_cm,
                                 r.fc.left_detected, r.fc.right_detected,

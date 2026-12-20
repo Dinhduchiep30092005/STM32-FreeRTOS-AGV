@@ -13,6 +13,8 @@ static PID_t pid_speed_R;
 
 static float last_valid_err = 0.0f;
 static float lost_s = 0.0f;           // thời gian mất line liên tục (s)
+static float sat_s  = 0.0f;           // thời gian rẽ hết mức liên tục (s)
+static bool  line_stuck = false;
 static float v_base = V_BASE_DEFAULT;
 static float ff_gain = DEF_FF_GAIN;
 static float ff_min_l = DEF_FF_MIN_L, ff_min_r = DEF_FF_MIN_R;
@@ -53,7 +55,11 @@ void control_reset_all(void) {
     pid_reset(&pid_speed_R);
     last_valid_err = 0.0f;
     lost_s = 0.0f;
+    sat_s  = 0.0f;
+    line_stuck = false;
 }
+
+bool control_line_stuck(void) { return line_stuck; }
 
 // Chỉ ControlTask được gọi. Không reset tích phân để xe không giật khi đổi hệ số.
 void control_set_gains(float kp_line, float kd_line,
@@ -112,7 +118,24 @@ void control_line_step(float err, bool valid, float rpmL, float rpmR,
         float u_steer = pid_update(&pid_line, err, 0.0f, dt);
         v_target_L = v_base + u_steer;
         v_target_R = v_base - u_steer;
+
+        // Bánh trong cua không dừng hẳn: xoay tại chỗ quanh một bánh làm thân xe
+        // vặn, mắt cảm biến bên đó bị nâng lên và báo đen sai, xe xoay mãi.
+        float v_min = v_base * LINE_INNER_MIN_FRAC;
+        if (v_target_L < v_min) v_target_L = v_min;
+        if (v_target_R < v_min) v_target_R = v_min;
+
+        // Lệch từ 1.5 mắt trở lên liên tục quá lâu: xe đang xoay vòng chứ không
+        // bám line nữa -> dừng (ControlTask gửi M0).
+        if (err >= 1.5f || err <= -1.5f) {
+            sat_s += dt;
+            if (sat_s * 1000.0f >= (float)LINE_SPIN_STOP_MS) line_stuck = true;
+        } else {
+            sat_s = 0.0f;
+        }
     }
+
+    if (line_stuck) { *pwmL = 0; *pwmR = 0; return; }
 
     if (v_target_L < 0.0f) v_target_L = 0.0f;
     if (v_target_R < 0.0f) v_target_R = 0.0f;
