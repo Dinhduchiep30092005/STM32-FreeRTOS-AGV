@@ -129,9 +129,10 @@ void control_line_step(float err, bool valid, float rpmL, float rpmR,
             if (v_target_R < v_min) v_target_R = v_min;
         }
 
-        // Lệch từ 1.5 mắt trở lên liên tục quá lâu: xe đang xoay vòng chứ không
-        // bám line nữa -> dừng (ControlTask gửi M0).
-        if (err >= 1.5f || err <= -1.5f) {
+        // Bánh trong đứng yên (line chỉ còn ở S1/S5) liên tục quá lâu: xe đang xoay
+        // tại chỗ chứ không bám line -> dừng (ControlTask gửi M0). Ở ±1.5 bánh trong
+        // vẫn quay nên xe đang ôm cua dài, không được tính là xoay.
+        if (err >= 2.0f || err <= -2.0f) {
             sat_s += dt;
             if (sat_s * 1000.0f >= (float)LINE_SPIN_STOP_MS) line_stuck = true;
         } else {
