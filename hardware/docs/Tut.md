@@ -73,7 +73,7 @@ Mục 1.2 cho biết chân tín hiệu của STM32. Mục này bổ sung phần 
 | LM2596 OUT− | GND chung | |
 | Chân 3.3 Blue Pill | Dò line, FC-51, TB6612 VCC | Dò line và FC-51 nối vào chân không chịu được 5 V |
 | 3,3 V hoặc 5 V | Encoder FC-03 | PB6, PB7 chịu được 5 V |
-| Chân 3.3 Blue Pill | OLED VCC | Module SSD1306 chạy được 3,3–5 V; cấp 3,3 V để pull-up I2C trên module cũng ở mức 3,3 V |
+| Chân 3.3 Blue Pill | OLED VCC | Module OLED 1.3" I2C (chip SH1106, địa chỉ 0x78 = 0x3C 7 bit) chạy được 3,3–5 V; cấp 3,3 V để pull-up I2C trên module cũng ở mức 3,3 V |
 
 **GND chung:** âm pin, LM2596, Blue Pill, TB6612 và mọi module phải nối với nhau.
 
