@@ -1,2 +1,6 @@
 # Thư mục build của CMake
 build/
+
+# Log telemetry ghi từ tools/telemetry_plot.py
+tools/logs/
+__pycache__/
