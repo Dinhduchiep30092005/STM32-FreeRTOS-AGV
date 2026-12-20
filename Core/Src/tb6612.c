@@ -1,6 +1,7 @@
 #include "tb6612.h"
 #include <stdlib.h>
 #include "main.h" // Thư viện chân GPIO sinh ra từ STM32CubeMX
+#include "app_config.h" // MOTOR_L_INVERT, MOTOR_R_INVERT
 
 extern TIM_HandleTypeDef htim3; // TIM3: PWMA = PA6 (CH1), PWMB = PA7 (CH2); TIM1 dành cho servo
 
@@ -16,6 +17,13 @@ void tb6612_init(void) {
 }
 
 void tb6612_set_motor(int16_t pwmL, int16_t pwmR) {
+    // Đảo chiều theo cách nối dây động cơ, để PWM dương luôn là xe tiến
+#if MOTOR_L_INVERT
+    pwmL = (int16_t)-pwmL;
+#endif
+#if MOTOR_R_INVERT
+    pwmR = (int16_t)-pwmR;
+#endif
     // Động cơ Trái (Kênh A)
     if (pwmL > 0) {
         HAL_GPIO_WritePin(AIN1_GPIO_Port, AIN1_Pin, GPIO_PIN_SET);

@@ -65,6 +65,13 @@
 #define DEF_TRIM_L            1.00f  /* hệ số bù bánh trái: tăng nếu xe lệch sang trái */
 #define DEF_TRIM_R            1.00f  /* hệ số bù bánh phải: tăng nếu xe lệch sang phải */
 
+/* ----- Chiều quay động cơ -----
+ * 1: đảo chiều bánh đó trong tb6612_set_motor() để khớp cách nối dây A01/A02,
+ *    B01/B02 trên xe (PWM dương luôn nghĩa là xe tiến). Với dây hiện tại cả
+ *    hai bánh quay lùi khi PWM dương nên đều đặt 1. */
+#define MOTOR_L_INVERT          1   /* kênh A: AIN1/AIN2, PWMA */
+#define MOTOR_R_INVERT          1   /* kênh B: BIN1/BIN2, PWMB */
+
 /* Mảng 2 đã thêm control_set_gains() (02, mục 4, việc 7) */
 #define CONTROL_HAS_SET_GAINS   1
 
