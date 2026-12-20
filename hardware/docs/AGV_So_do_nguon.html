@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<!--
+  Nguồn của ảnh AGV_So_do_nguon.png. Sửa file này rồi xuất lại ảnh:
+  msedge --headless=new --disable-gpu --hide-scrollbars --window-size=1680,1050
+         --force-device-scale-factor=1.5 --screenshot=AGV_So_do_nguon.png AGV_So_do_nguon.html
+-->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sơ đồ nguồn AGV</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1680px; height: 1050px; background: #fff; overflow: hidden;
+               font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; }
+  .frame { position: absolute; left: 20px; top: 20px; width: 1640px; height: 1010px;
+           border: 2px solid #d5d9e0; border-radius: 16px; }
+  .abs { position: absolute; }
+  .title { left: 360px; top: 42px; width: 960px; height: 64px; border: 2.5px solid #c2185b;
+           background: #fdecf1; border-radius: 10px; color: #c2185b; font-size: 30px;
+           font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .sub { left: 0; width: 1680px; top: 118px; text-align: center; font-size: 17px; color: #6b7280; }
+  .head { top: 158px; height: 46px; background: #f3f4f6; border: 1.5px solid #e1e4e8;
+          border-radius: 8px; font-size: 19px; font-weight: 700; display: flex;
+          align-items: center; justify-content: center; letter-spacing: .3px; }
+  .box { border: 2.5px solid; border-radius: 10px; display: flex; flex-direction: column;
+         align-items: center; justify-content: center; text-align: center; padding: 6px 12px; }
+  .box b { font-size: 25px; }
+  .box span { font-size: 16.5px; color: #4b5563; margin-top: 4px; line-height: 1.3; }
+  .bat  { background: #fdf0de; border-color: #c27c0e; }
+  .sw   { background: #f3f4f6; border-color: #6b7280; }
+  .reg  { background: #fdecf1; border-color: #c2185b; }
+  .vm   { background: #e4f3ef; border-color: #1b7a68; }
+  .mcu  { background: #eef0f3; border-color: #64748b; }
+  .ams  { background: #f1e9fb; border-color: #7b3fbf; }
+  .grp  { border: 2.5px solid; border-radius: 12px; padding: 12px 18px; }
+  .g5   { background: #eaf1fd; border-color: #2f55c4; }
+  .g33  { background: #e6f5ea; border-color: #23874a; }
+  .gt   { font-size: 19px; font-weight: 700; margin-bottom: 10px; }
+  .item { height: 48px; margin-bottom: 9px; background: #fff; border: 1.5px solid #cfd6e2;
+          border-radius: 8px; display: flex; align-items: center; justify-content: space-between;
+          padding: 0 14px; font-size: 18px; font-weight: 600; }
+  .item i { font-style: normal; font-weight: 400; color: #4b5563; font-size: 16px; }
+  .hl   { border: 2px solid #7b3fbf; background: #f7f1fd; }
+  .total{ font-size: 17px; font-weight: 700; color: #23874a; text-align: center; margin-top: 2px; }
+  .gnd  { left: 60px; top: 878px; width: 1560px; height: 56px; background: #f3f4f6;
+          border: 2px solid #9ca3af; border-radius: 10px; font-size: 19px; display: flex;
+          align-items: center; justify-content: center; }
+  .note { left: 60px; top: 950px; width: 1560px; height: 60px; border: 2px dashed #c27c0e;
+          background: #fffaf0; border-radius: 10px; font-size: 16.5px; display: flex;
+          align-items: center; justify-content: center; text-align: center; padding: 0 20px;
+          line-height: 1.35; }
+  .warn { font-size: 16px; font-weight: 700; color: #c62828; background: #fff; padding: 2px 8px; }
+  svg { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<div class="frame"></div>
+<div class="abs title">SƠ ĐỒ NGUỒN AGV</div>
+<div class="abs sub">Pin 2S2P → LM2596 (5 V) → AMS1117 (3,3 V) · IC ổn áp trên Blue Pill chỉ nuôi riêng chip STM32</div>
+
+<div class="abs head" style="left:60px;width:300px">1. PIN</div>
+<div class="abs head" style="left:430px;width:300px">2. HẠ ÁP · ĐỘNG CƠ · MCU</div>
+<div class="abs head" style="left:800px;width:330px">3. ĐƯỜNG 5 V</div>
+<div class="abs head" style="left:1200px;width:420px">4. ĐƯỜNG 3,3 V</div>
+
+<div class="abs box bat" style="left:60px;top:240px;width:300px;height:110px">
+  <b>Pin 4 × 18650</b><span>2S2P · 6–8,4 V</span></div>
+<div class="abs box sw" style="left:60px;top:420px;width:300px;height:80px">
+  <b>Công tắc</b><span>trên cực (+) của pin</span></div>
+
+<div class="abs box reg" style="left:430px;top:240px;width:300px;height:110px">
+  <b>LM2596</b><span>chỉnh ra 5,0 V trước khi nối tải</span></div>
+<div class="abs box vm" style="left:430px;top:560px;width:300px;height:110px">
+  <b>TB6612 VM</b><span>điện cho động cơ<br>tụ 470–1000 µF sát chân VM</span></div>
+<div class="abs box mcu" style="left:430px;top:720px;width:300px;height:110px">
+  <b>Blue Pill</b><span>IC ổn áp 662K (~150 mA)<br>chỉ nuôi chip STM32</span></div>
+
+<div class="abs grp g5" style="left:800px;top:240px;width:330px;height:400px">
+  <div class="gt">5 V · LM2596 OUT+</div>
+  <div class="item">Blue Pill · chân 5V</div>
+  <div class="item">HC-05 Bluetooth</div>
+  <div class="item">HC-SR04 siêu âm</div>
+  <div class="item">Servo SG90</div>
+  <div class="item">Còi (+) · qua S8050</div>
+  <div class="item hl">AMS1117 · VIN</div>
+</div>
+
+<div class="abs box ams" style="left:1200px;top:240px;width:420px;height:96px">
+  <b>AMS1117-3.3</b><span>module Mini: VIN · OUT · GND · tối đa 800 mA</span></div>
+
+<div class="abs grp g33" style="left:1200px;top:384px;width:420px;height:376px">
+  <div class="gt">3,3 V · AMS1117 OUT</div>
+  <div class="item">Dò line 5 mắt <i>60–100 mA</i></div>
+  <div class="item">FC-51 × 2 <i>≈ 40 mA</i></div>
+  <div class="item">Encoder FC-03 × 2 <i>≈ 30 mA</i></div>
+  <div class="item">OLED 1.3" SH1106 <i>15–30 mA</i></div>
+  <div class="item">TB6612 VCC (logic) <i>≈ 2 mA</i></div>
+  <div class="total">Tổng ≈ 150–200 mA · AMS1117 còn dư nhiều</div>
+</div>
+
+<div class="abs gnd">⏚&nbsp; <b>GND CHUNG:</b>&nbsp; pin (−) · LM2596 IN−/OUT− · AMS1117 GND · Blue Pill G · TB6612 GND · mọi module</div>
+<div class="abs note">
+  <span><b>Chưa có AMS1117 (tạm thời):</b> FC-03 và OLED chuyển sang 5 V; chân 3.3 của Blue Pill chỉ nuôi dò line + TB6612 VCC;
+  rút FC-51 khi chạy dò line (M1). Chi tiết: Tut.md mục 1.3.</span></div>
+
+<svg width="1680" height="1050">
+  <defs>
+    <marker id="a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" orient="auto">
+      <path d="M1,1 L10,6 L1,11" fill="none" stroke="#374151" stroke-width="2.2"/></marker>
+  </defs>
+  <g fill="none" stroke="#374151" stroke-width="3">
+    <!-- pin -> công tắc -->
+    <path d="M210,350 V414" marker-end="url(#a)"/>
+    <!-- công tắc -> LM2596 và TB6612 VM -->
+    <path d="M360,460 H395 V295 H424" marker-end="url(#a)"/>
+    <path d="M395,460 V615 H424" marker-end="url(#a)"/>
+    <!-- LM2596 -> đường 5 V -->
+    <path d="M730,295 H794" marker-end="url(#a)"/>
+    <!-- 5 V -> Blue Pill -->
+    <path d="M820,314 H770 V775 H736" marker-end="url(#a)"/>
+    <!-- 5 V -> AMS1117 -->
+    <path d="M1110,598 H1160 V288 H1194" marker-end="url(#a)"/>
+    <!-- AMS1117 -> đường 3,3 V -->
+    <path d="M1410,336 V378" marker-end="url(#a)"/>
+  </g>
+  <!-- chân 3.3 Blue Pill: KHÔNG nối vào đường 3,3 V -->
+  <path d="M730,805 H1410 V766" fill="none" stroke="#c62828" stroke-width="2.5" stroke-dasharray="9 7"/>
+  <g stroke="#c62828" stroke-width="5" stroke-linecap="round">
+    <path d="M1000,789 L1032,821"/><path d="M1032,789 L1000,821"/>
+  </g>
+  <rect x="1048" y="818" width="352" height="30" fill="#fff"/>
+  <text x="1224" y="840" text-anchor="middle" font-family="Segoe UI, Arial" font-size="17"
+        font-weight="700" fill="#c62828">Chân 3.3 Blue Pill: KHÔNG nối ra module</text>
+</svg>
+</body>
+</html>

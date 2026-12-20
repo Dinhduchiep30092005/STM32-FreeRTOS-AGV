@@ -69,20 +69,49 @@ Mục 1.2 cho biết chân tín hiệu của STM32. Mục này bổ sung phần 
 | Khay pin (+) | Công tắc | |
 | Công tắc | LM2596 IN+ và TB6612 VM | Tụ 470–1000 µF giữa VM và GND, đặt sát TB6612 |
 | Khay pin (−) | LM2596 IN− và GND chung | |
-| LM2596 OUT+ | Chân 5V Blue Pill, servo, HC-SR04, HC-05 | Chỉnh đúng 5,0 V **trước khi** nối tải |
+| LM2596 OUT+ | Chân 5V Blue Pill, servo, HC-SR04, HC-05, còi (+), **AMS1117 VIN** | Chỉnh đúng 5,0 V **trước khi** nối tải |
 | LM2596 OUT− | GND chung | |
-| Chân 3.3 Blue Pill | Dò line, FC-51, TB6612 VCC | Dò line và FC-51 nối vào chân không chịu được 5 V |
-| 3,3 V hoặc 5 V | Encoder FC-03 | PB6, PB7 chịu được 5 V |
-| Chân 3.3 Blue Pill | OLED VCC | Module OLED 1.3" I2C (chip SH1106, địa chỉ 0x78 = 0x3C 7 bit) chạy được 3,3–5 V; cấp 3,3 V để pull-up I2C trên module cũng ở mức 3,3 V |
+| AMS1117-3.3 OUT | Dò line, FC-51, encoder FC-03, OLED VCC, TB6612 VCC | Đường 3,3 V riêng cho module. Dò line và FC-51 nối vào chân không chịu được 5 V nên **bắt buộc 3,3 V** |
+| AMS1117-3.3 GND | GND chung | |
+| Chân 3.3 Blue Pill | **Không nối ra module nào** | Chỉ nuôi chip STM32. Không nối chung với AMS1117 OUT (hai IC ổn áp không chạy song song) |
 
-**GND chung:** âm pin, LM2596, Blue Pill, TB6612 và mọi module phải nối với nhau.
+![Sơ đồ nguồn](AGV_So_do_nguon.png)
+
+*Nguồn ảnh: [`AGV_So_do_nguon.html`](AGV_So_do_nguon.html); lệnh xuất lại ảnh ghi ở đầu file.*
+
+**Vì sao cần AMS1117.** IC ổn áp 3,3 V trên Blue Pill (thường mã `662K`) chỉ cho khoảng 150–200 mA. Tổng tải 3,3 V của xe khoảng 150–200 mA, chưa kể chip:
+
+| Tải 3,3 V | Dòng ước tính |
+|---|---|
+| Dò line 5 mắt (5 LED hồng ngoại + 5 LED báo) | 60–100 mA |
+| FC-51 × 2 | khoảng 40 mA |
+| Encoder FC-03 × 2 | khoảng 30 mA |
+| OLED 1.3" | 15–30 mA |
+| TB6612 VCC | khoảng 2 mA |
+
+Nối hết vào chân 3.3 của Blue Pill thì IC quá tải: điện áp sụt, đèn PWR và đèn PC13 tắt, sensor không sáng. Lúc nạp code mọi thứ vẫn sáng vì khi đó 3,3 V lấy từ ST-Link (IC ổn áp khỏe hơn) chứ không qua IC của Blue Pill, nên lỗi này chỉ lộ ra khi chạy bằng pin.
+
+Module dùng: **AMS1117-3.3 loại Mini** (3 chân `VIN · OUT · GND`, tối đa 800 mA). Không mua nhầm loại 5.0: cấp 5 V vào dò line sẽ hỏng chân PA0–PA4. Chân OUT nằm giữa, đừng cắm lẫn với VIN.
+
+**Tạm thời khi chưa có AMS1117.** Giảm tải trên chân 3.3 của Blue Pill:
+
+| Module | Tạm nối vào | Lý do |
+|---|---|---|
+| Encoder FC-03 | 5 V | PB6, PB7 chịu được 5 V |
+| OLED 1.3" | 5 V | Module có IC ổn áp riêng; PB10, PB11 chịu được 5 V nên pull-up I2C 5 V vẫn an toàn. Kiểm tra trước: mặt sau module có con IC 3 chân (thường `662K`), và **thứ tự chân VCC/GND** in trên module (nhiều màn 1.3" xếp `VCC–GND–SCL–SDA`, ngược với màn 0.96") |
+| Dò line, TB6612 VCC | Chân 3.3 Blue Pill | Bắt buộc 3,3 V |
+| FC-51 × 2 | Rút ra khi chạy dò line (`M1`) | Chỉ chế độ FOLLOW (`M2`) mới dùng FC-51. Nếu cần chạy `M2` thì tạm rút dò line ra và cắm FC-51 vào |
+
+Sau khi nối, đèn PWR trên Blue Pill phải sáng rõ như lúc cắm USB và đèn PC13 nháy nhanh. Đèn mờ hoặc tắt nghĩa là vẫn quá tải: rút bớt module.
+
+**GND chung:** âm pin, LM2596, AMS1117, Blue Pill, TB6612 và mọi module phải nối với nhau.
 
 **TB6612**
 
 | Chân | Nối với | Ghi chú |
 |---|---|---|
 | VM | Sau công tắc | Điện áp định mức động cơ: ___ V, đối chiếu với 8,4 V khi pin đầy |
-| VCC | 3,3 V từ Blue Pill | Không cấp 5 V: ngưỡng mức cao là 0,7 × VCC, tín hiệu 3,3 V của STM32 sẽ không đủ |
+| VCC | 3,3 V từ AMS1117 (tạm thời: chân 3.3 Blue Pill) | Không cấp 5 V: ngưỡng mức cao là 0,7 × VCC, tín hiệu 3,3 V của STM32 sẽ không đủ |
 | GND | GND chung | Nối đủ các chân GND của module |
 | STBY, PWMA, PWMB, AIN1, AIN2, BIN1, BIN2 | Xem mục 1.2 | |
 | AO1, AO2 | Động cơ **trái** | Kênh A trong `tb6612.c` |
@@ -97,7 +126,7 @@ Bánh nào quay ngược chiều thì đổi hai dây của động cơ đó, kh
 | Chia áp Echo | Echo → R1 → PB8; PB8 → R2 → GND | R2 / (R1 + R2) ≈ 2/3. R1 = 1 kΩ, R2 = 2 kΩ (Echo 5 V → khoảng 3,3 V); R2 nên nhỏ hơn nhiều so với pull-down nội (khoảng 40 kΩ) |
 | LED xanh, đỏ | PA11, PA12 → 220 Ω → anode LED; cathode → GND | Mức cao = sáng |
 | Còi | PA15 → 1 kΩ → cực B S8050; E → GND; C → còi (−); còi (+) → 5 V (LM2596 OUT+) | Còi chủ động 5 V. Mức cao = kêu |
-| ST-Link | Khi xe đang cấp nguồn, chỉ nối SWDIO, SWCLK, GND | Không nối thêm 3,3 V của ST-Link |
+| ST-Link | Khi xe đang cấp nguồn, chỉ nối SWDIO, SWCLK, GND | Không nối thêm 3,3 V của ST-Link. ST-Link phải gánh cả tải 3,3 V của xe sẽ quá tải, và che mất lỗi nguồn (xem "Vì sao cần AMS1117") |
 
 **HC-05 (Bluetooth)**
 
@@ -112,7 +141,7 @@ Bánh nào quay ngược chiều thì đổi hai dây của động cơ đó, kh
 
 TX của bên này nối RX của bên kia. Nối nhầm TX với TX thì sẽ không nhận được dữ liệu.
 
-**Cấp nguồn lần đầu:** (1) đo điện áp khay; (2) chưa nối tải, chỉnh LM2596 ra 5,0 V; (3) đo thông mạch để chắc 5 V, 3,3 V và VM không chập GND; (4) kê xe lên rồi mới bật công tắc.
+**Cấp nguồn lần đầu:** (1) đo điện áp khay; (2) chưa nối tải, chỉnh LM2596 ra 5,0 V; (3) nối AMS1117, chưa nối module, đo chân OUT phải khoảng 3,3 V (ra 5 V là nhầm loại); (4) đo thông mạch để chắc 5 V, 3,3 V và VM không chập GND; (5) kê xe lên rồi mới bật công tắc.
 
 ## 2. Cấu hình clock và Timer trong CubeMX
 
