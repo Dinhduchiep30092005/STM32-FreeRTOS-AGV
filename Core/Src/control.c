@@ -119,10 +119,11 @@ void control_line_step(float err, bool valid, float rpmL, float rpmR,
         v_target_L = v_base + u_steer;
         v_target_R = v_base - u_steer;
 
-        // Lệch ít: bánh trong cua giữ tối thiểu LINE_INNER_MIN_FRAC để xe rẽ vòng
-        // cung, đi êm. Lệch hết cỡ (>= 1.5 mắt, gặp góc vuông): cho bánh trong dừng
-        // hẳn để xe xoay gắt; LINE_SPIN_STOP_MS vẫn chặn trường hợp xoay mãi.
-        if (err > -1.5f && err < 1.5f) {
+        // Bánh trong cua giữ tối thiểu LINE_INNER_MIN_FRAC để xe rẽ vòng cung, đi
+        // êm. Chỉ khi line ở sát mép ngoài cùng (chỉ còn S1 hoặc S5, err = ±2: sắp
+        // mất line, thường là góc vuông) mới cho bánh trong dừng để xe xoay gắt.
+        // Cho dừng từ ±1.5 thì xe xoay quá đà trên đoạn cong thoải và lạc line.
+        if (err > -2.0f && err < 2.0f) {
             float v_min = v_base * LINE_INNER_MIN_FRAC;
             if (v_target_L < v_min) v_target_L = v_min;
             if (v_target_R < v_min) v_target_R = v_min;

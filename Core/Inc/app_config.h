@@ -44,7 +44,7 @@
 #define LINE_LOST_IDLE_MS    2000
 #define LINE_ALL_BLACK_STOP_MS 500 /* cả 5 mắt đen lâu hơn mức này khi bám line -> về IDLE */
 #define LINE_LOST_HOLD_MS     200 /* line vừa mất: giữ hướng rẽ cũ trong khoảng này rồi mới tìm line */
-#define LINE_INNER_MIN_FRAC  0.25f /* lệch < 1.5 mắt: bánh trong giữ >= 25% VB; lệch hết cỡ thì được dừng */
+#define LINE_INNER_MIN_FRAC  0.25f /* bánh trong giữ >= 25% VB; chỉ khi chỉ còn S1/S5 (err = ±2) mới được dừng */
 #define LINE_SPIN_STOP_MS    1500 /* lệch >= 1.5 mắt liên tục lâu hơn mức này -> dừng xe (xoay mãi) */
 #define MANUAL_TEST_MS       3000 /* lệnh MT <trái> <phải>: chạy động cơ trực tiếp, tự dừng sau mức này */
 #define SENSOR_STALE_MS        50   /* dữ liệu cũ hơn mức này -> dừng xe */
