@@ -164,6 +164,7 @@ static void SensorTask(void *arg)
     TickType_t   last = xTaskGetTickCount();
     SensorData_t s = {0};
     bool         prevLost = false;
+    uint16_t     allBlackMs = 0;      /* thời gian cả 5 mắt đen liên tục */
     uint32_t     wL[ENC_WIN] = {0}, wR[ENC_WIN] = {0}, wMs[ENC_WIN] = {0};
     uint8_t      k = 0;
 
@@ -192,6 +193,21 @@ static void SensorTask(void *arg)
             if (lost) xEventGroupSetBits  (egSystem, EVT_LINE_LOST);
             else      xEventGroupClearBits(egSystem, EVT_LINE_LOST);
             prevLost = lost;
+        }
+
+        /* Cả 5 mắt đen quá LINE_ALL_BLACK_STOP_MS khi đang bám line: cảm biến
+         * không còn thấy mặt sàn, dừng xe (gửi lệnh M0 cho ModeTask đúng một lần). */
+        if (s.line.bits == 0x1FU) {
+            if (allBlackMs < LINE_ALL_BLACK_STOP_MS) {
+                allBlackMs += SENSOR_PERIOD_MS;
+                if (allBlackMs >= LINE_ALL_BLACK_STOP_MS
+                    && (xEventGroupGetBits(egSystem) & MODE_LINE)) {
+                    ModeCmd_t c = CMD_MODE_IDLE;
+                    (void)xQueueSend(qMode, &c, 0);
+                }
+            }
+        } else {
+            allBlackMs = 0;
         }
     }
 }

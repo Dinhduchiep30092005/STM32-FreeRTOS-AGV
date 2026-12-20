@@ -42,6 +42,7 @@
 /* ----- Máy trạng thái ----- */
 #define STOP_RESUME_MS       1000
 #define LINE_LOST_IDLE_MS    2000
+#define LINE_ALL_BLACK_STOP_MS 500 /* cả 5 mắt đen lâu hơn mức này khi bám line -> về IDLE */
 #define SENSOR_STALE_MS        50   /* dữ liệu cũ hơn mức này -> dừng xe */
 #define RANGE_STALE_MS        150   /* qRange: hơn 2 chu kỳ sonar (60 ms)   */
 

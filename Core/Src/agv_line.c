@@ -12,6 +12,17 @@ AGV_LineSample AGV_Line_Read(void)
         if (det[i]) out.bits |= (uint8_t)(1U << (4U-i));   /* bits giữ nguyên số đọc thô */
     }
 
+    /* Cả 5 mắt đều đen: một vạch line không phủ hết 5 mắt, nên đây là cảm biến
+     * bị nâng khỏi tầm đo (xe chồm lên, module bị va cong) hoặc vết đen lớn.
+     * Coi như còn line nhưng GIỮ vị trí lần trước, để xe tiếp tục rẽ theo hướng
+     * cũ thay vì hiểu nhầm là "ở giữa line" rồi đi thẳng ra khỏi cua. SensorTask
+     * dừng xe nếu tình trạng này kéo dài (LINE_ALL_BLACK_STOP_MS). */
+    if (out.bits == 0x1FU) {
+        out.valid = true;
+        out.error = last_error;
+        return out;
+    }
+
     /* Lọc nhóm mắt: các mắt thấy đen liền nhau tạo thành một nhóm. Một vạch line
      * chỉ làm sáng MỘT nhóm, nên khi có nhiều nhóm tách rời (vd. S1 đặt cao báo
      * đen sai trong lúc line thật ở S4) chỉ lấy nhóm có tâm gần vị trí lần trước,
