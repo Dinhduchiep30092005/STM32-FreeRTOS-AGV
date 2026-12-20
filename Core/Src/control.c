@@ -3,7 +3,6 @@
 
 #define V_BASE_DEFAULT     DEF_VBASE // Vận tốc đặt thẳng cơ bản (rpm), xem app_config.h
 #define MAX_PWM            1000     // Giới hạn độ rộng xung PWM (0 - 1000)
-#define LOST_LINE_SEARCH_V LINE_SEARCH_V   // Tốc độ bánh ngoài khi xoay tìm line (app_config.h)
 
 // Khai báo 4 bộ PID nội bộ
 static PID_t pid_line;
@@ -12,6 +11,7 @@ static PID_t pid_speed_L;
 static PID_t pid_speed_R;
 
 static float last_valid_err = 0.0f;
+static float search_v = LINE_SEARCH_V;  // rpm bánh ngoài khi xoay tìm line (lệnh SV)
 static float lost_s = 0.0f;           // thời gian mất line liên tục (s)
 static float sat_s  = 0.0f;           // thời gian rẽ hết mức liên tục (s)
 static bool  line_stuck = false;
@@ -61,6 +61,8 @@ void control_reset_all(void) {
 
 bool control_line_stuck(void) { return line_stuck; }
 
+void control_set_search(float v) { search_v = v; }
+
 // Chỉ ControlTask được gọi. Không reset tích phân để xe không giật khi đổi hệ số.
 void control_set_gains(float kp_line, float kd_line,
                        float kp_spd,  float ki_spd,
@@ -106,9 +108,9 @@ void control_line_step(float err, bool valid, float rpmL, float rpmR,
             // Encoder một kênh không biết chiều quay nên không đặt tốc độ âm:
             // một bánh đứng yên, bánh kia chạy để xoay về phía line vừa mất
             v_target_L = 0.0f;
-            v_target_R =  LOST_LINE_SEARCH_V;
+            v_target_R =  search_v;
         } else {
-            v_target_L =  LOST_LINE_SEARCH_V;
+            v_target_L =  search_v;
             v_target_R = 0.0f;
         }
     } else {

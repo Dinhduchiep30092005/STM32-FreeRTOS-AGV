@@ -54,7 +54,7 @@ void app_rtos_init(void)
     gParams = (Params_t){ DEF_KP_LINE, DEF_KD_LINE, DEF_KP_SPD,
                           DEF_KI_SPD, DEF_KP_DIST, DEF_VBASE,
                           DEF_FF_GAIN, DEF_FF_MIN_L, DEF_FF_MIN_R,
-                          DEF_TRIM_L, DEF_TRIM_R, 0 };
+                          DEF_TRIM_L, DEF_TRIM_R, LINE_SEARCH_V, 0 };
     SensorData_t s0 = {0}; xQueueOverwrite(qSensor, &s0);   /* để Peek luôn có dữ liệu */
     RangeData_t  r0 = {0}; xQueueOverwrite(qRange,  &r0);
     CtrlOut_t    c0 = {0}; xQueueOverwrite(qCtrl,   &c0);
@@ -109,6 +109,7 @@ static void ControlTask(void *arg)
         if (p.version != appliedVersion) {           /* có lệnh chỉnh từ điện thoại */
             control_set_gains(p.kpLine, p.kdLine, p.kpSpd, p.kiSpd, p.kpDist, p.vBase);
             control_set_open_loop(p.ffGain, p.ffMinL, p.ffMinR, p.trimL, p.trimR);
+            control_set_search(p.searchV);
             appliedVersion = p.version;
         }
 #else

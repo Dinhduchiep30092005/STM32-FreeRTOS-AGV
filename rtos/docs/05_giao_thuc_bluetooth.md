@@ -88,6 +88,7 @@ Mỗi lệnh là một dòng chữ in hoa, kết thúc bằng `\n`. Xe luôn tr�
 | `FFMR x` | Chạy hở: PWM nền bánh phải (`ffMinR`) | 0 … 700 | 200 |
 | `TRL x` | Chạy hở: hệ số bù bánh trái (`trimL`) | 0,5 … 3 | 1 |
 | `TRR x` | Chạy hở: hệ số bù bánh phải (`trimR`) | 0,5 … 3 | 1 |
+| `SV x` | Tốc độ bánh ngoài khi xoay tìm line, rpm (`searchV`) | 0 … 250 | 100 |
 
 Phản hồi: `OK KP1=50.00`. Giá trị ngoài khoảng: `ERR RANGE`.
 

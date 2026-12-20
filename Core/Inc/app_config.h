@@ -42,7 +42,8 @@
 /* ----- Máy trạng thái ----- */
 #define STOP_RESUME_MS       1000
 #define LINE_LOST_IDLE_MS    4000 /* mất line lâu hơn mức này -> IDLE (2 s chưa đủ để xoay về line) */
-#define LINE_SEARCH_V       140.0f /* rpm bánh ngoài khi xoay tìm line (PWM ~400); 60 quá chậm, xe trôi xa */
+#define LINE_SEARCH_V       100.0f /* rpm bánh ngoài khi xoay tìm line (PWM ~340), lệnh SV;
+                                      60 quá chậm (xe trôi xa), 140 xoay lố qua line (đi ziczac) */
 #define LINE_ALL_BLACK_STOP_MS 500 /* cả 5 mắt đen lâu hơn mức này khi bám line -> về IDLE */
 #define LINE_LOST_HOLD_MS     200 /* line vừa mất: giữ hướng rẽ cũ trong khoảng này rồi mới tìm line */
 #define LINE_INNER_MIN_FRAC  0.25f /* bánh trong giữ >= 25% tốc độ tiến; chỉ khi chỉ còn S1/S5 (err = ±2) mới được dừng */

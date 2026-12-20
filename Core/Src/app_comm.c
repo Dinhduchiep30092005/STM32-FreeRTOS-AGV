@@ -56,6 +56,7 @@ static bool set_param(const char *name, float v)
         { "FFMR", &gParams.ffMinR, 0, 700 },    /* chạy hở: PWM nền phải   */
         { "TRL", &gParams.trimL,  0.5f, 3.0f }, /* chạy hở: bù bánh trái   */
         { "TRR", &gParams.trimR,  0.5f, 3.0f }, /* chạy hở: bù bánh phải   */
+        { "SV",  &gParams.searchV, 0, 250 },    /* rpm xoay tìm line       */
     };
     for (size_t i = 0; i < sizeof tbl / sizeof tbl[0]; i++) {
         if (strcmp(name, tbl[i].name) == 0) {
@@ -116,10 +117,10 @@ static void handle_line(char *line)
                  (int)(p.kiSpd * 100),  (int)(p.kpDist * 100), (int)(p.vBase * 100));
         comm_send(out);
         snprintf(out, sizeof out,
-                 "P OPEN=%d FFG=%d FFML=%d FFMR=%d TRL=%d TRR=%d (x100)\r\n",
+                 "P OPEN=%d FFG=%d FFML=%d FFMR=%d TRL=%d TRR=%d SV=%d (x100)\r\n",
                  CTRL_OPEN_LOOP, (int)(p.ffGain * 100),
                  (int)(p.ffMinL * 100), (int)(p.ffMinR * 100),
-                 (int)(p.trimL * 100), (int)(p.trimR * 100));
+                 (int)(p.trimL * 100), (int)(p.trimR * 100), (int)(p.searchV * 100));
         comm_send(out);
     }
     else if (strcmp(line, "STK") == 0) {

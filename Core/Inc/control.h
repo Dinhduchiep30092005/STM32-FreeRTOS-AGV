@@ -23,6 +23,9 @@ void control_set_open_loop(float ff_gain, float ff_min_l, float ff_min_r,
 // control_reset_all() xóa cờ.
 bool control_line_stuck(void);
 
+// Tốc độ bánh ngoài (rpm) khi xoay tìm line, chỉ ControlTask được gọi
+void control_set_search(float v);
+
 void control_line_step(float err, bool valid, float rpmL, float rpmR,
                        float dt, int16_t *pwmL, int16_t *pwmR);
 

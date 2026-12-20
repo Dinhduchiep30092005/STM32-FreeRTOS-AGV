@@ -29,7 +29,7 @@ typedef struct { AGV_LineSample line; float rpmL, rpmR; uint32_t tick; } SensorD
 typedef struct { AGV_SonarSample sonar; AGV_FC51Sample fc; uint8_t servoDeg; uint32_t tick; } RangeData_t;
 typedef struct { int16_t pwmL, pwmR; int8_t errSent; uint32_t tick; } CtrlOut_t;
 typedef struct { float kpLine, kdLine, kpSpd, kiSpd, kpDist, vBase;
-                 float ffGain, ffMinL, ffMinR, trimL, trimR; uint32_t version; } Params_t;
+                 float ffGain, ffMinL, ffMinR, trimL, trimR, searchV; uint32_t version; } Params_t;
 
 /* ----- Đối tượng dùng chung ----- */
 extern QueueHandle_t        qSensor, qRange, qCtrl, qMode;
