@@ -91,7 +91,53 @@ Mục 1.2 cho biết chân tín hiệu của STM32. Mục này bổ sung phần 
 
 Nối hết vào chân 3.3 của Blue Pill thì IC quá tải: điện áp sụt, đèn PWR và đèn PC13 tắt, sensor không sáng. Lúc nạp code mọi thứ vẫn sáng vì khi đó 3,3 V lấy từ ST-Link (IC ổn áp khỏe hơn) chứ không qua IC của Blue Pill, nên lỗi này chỉ lộ ra khi chạy bằng pin.
 
-Module dùng: **AMS1117-3.3 loại Mini** (3 chân `VIN · OUT · GND`, tối đa 800 mA). Không mua nhầm loại 5.0: cấp 5 V vào dò line sẽ hỏng chân PA0–PA4. Chân OUT nằm giữa, đừng cắm lẫn với VIN.
+Dùng **AMS1117-3.3** (tối đa 800 mA), dạng module Mini có sẵn chân hoặc chip trần. Không mua nhầm loại 5.0 hay ADJ: cấp 5 V vào dò line sẽ hỏng chân PA0–PA4. Ở cả hai dạng, chân OUT đều nằm giữa; đừng cắm lẫn với VIN.
+
+**Lắp chip AMS1117-3.3 trần (vỏ SOT-223).** Chip trần không có tụ, phải tự lắp thêm hai tụ.
+
+Chân chip (mặt có chữ hướng về phía mình, chân chĩa xuống):
+
+```
+        ┌──────────────┐
+        │     TAB      │  ← miếng tản nhiệt = VOUT
+        ├──────────────┤
+        │  AMS1117-3.3 │
+        └──┬────┬────┬─┘
+           1    2    3
+          GND  VOUT  VIN
+```
+
+Chân giữa và miếng tản nhiệt đều là VOUT: không để miếng tản nhiệt chạm dây hay chân khác.
+
+```
+5V (LM2596 OUT+) ──┬──── chân 3 VIN
+                   │
+                (+)[10 µF]            chân 2 VOUT ──┬──── 3,3 V ra module
+                (−)│                                │
+GND ───────────────┴──── chân 1 GND ──────────── (+)[22 µF](−)
+                                                    │
+                                                   GND
+```
+
+| Linh kiện | Giá trị | Vị trí |
+|---|---|---|
+| AMS1117-3.3 | vỏ SOT-223 | Xem chữ in trên thân, phải có `3.3` |
+| Tụ hóa ngõ vào | 10 µF, từ 16 V trở lên (50 V cũng được) | Giữa VIN và GND, càng sát chip càng tốt |
+| Tụ hóa ngõ ra | **22 µF trở lên**, từ 16 V trở lên | Giữa VOUT và GND, sát chip. **Bắt buộc**: thiếu tụ này AMS1117 dễ dao động, điện áp ra không ổn định |
+| Chân header 2,54 mm | 3 chân | Hàn vào 3 chân chip để cắm breadboard |
+
+Các bước:
+
+1. Kiểm tra chữ trên chip là `AMS1117-3.3`.
+2. Hàn 3 chân header (hoặc 3 đoạn dây) vào 3 chân chip. Chân cách nhau 2,3 mm: tráng thiếc từng chân trước, rồi chấm dây vào hàn nhanh, không để thiếc nối hai chân với nhau.
+3. Cắm chip lên breadboard, mỗi chân một hàng riêng.
+4. Cắm hai tụ sát chip, **đúng cực**: chân dài là (+), phía có vạch trên thân là (−). Tụ 10 µF ở phía VIN, tụ 22 µF ở phía VOUT; không đổi chỗ hai tụ.
+5. Chưa nối module nào, cấp 5 V rồi đo VOUT so với GND: phải ra **3,2–3,4 V**. Ra 5 V hoặc 0 V là hàn hoặc cắm nhầm chân: tắt nguồn, kiểm tra lại.
+6. Đo đúng rồi mới nối đường 3,3 V sang các module như bảng nguồn ở trên.
+
+Khi chạy, chip ấm khoảng 60 °C (hạ 5 V xuống 3,3 V ở khoảng 200 mA tỏa ra khoảng 0,35 W). Như vậy là bình thường, không cần tản nhiệt thêm.
+
+Không tiện hàn linh kiện dán thì dùng **LD1117V33** (vỏ TO-220, chân cắm thẳng breadboard, thứ tự chân giống hệt: GND – OUT – IN, cũng cần hai tụ như trên), hoặc một module **LM2596** thứ hai chỉnh về 3,3 V (đo kỹ trước khi nối).
 
 **Tạm thời khi chưa có AMS1117.** Giảm tải trên chân 3.3 của Blue Pill:
 
