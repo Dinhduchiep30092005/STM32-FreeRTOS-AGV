@@ -44,19 +44,19 @@
 #define LINE_LOST_IDLE_MS    2000
 #define LINE_ALL_BLACK_STOP_MS 500 /* cả 5 mắt đen lâu hơn mức này khi bám line -> về IDLE */
 #define LINE_LOST_HOLD_MS     200 /* line vừa mất: giữ hướng rẽ cũ trong khoảng này rồi mới tìm line */
-#define LINE_INNER_MIN_FRAC  0.25f /* bánh trong cua luôn giữ >= 25% VB: rẽ vòng cung, không xoay tại chỗ */
+#define LINE_INNER_MIN_FRAC  0.25f /* lệch < 1.5 mắt: bánh trong giữ >= 25% VB; lệch hết cỡ thì được dừng */
 #define LINE_SPIN_STOP_MS    1500 /* lệch >= 1.5 mắt liên tục lâu hơn mức này -> dừng xe (xoay mãi) */
 #define MANUAL_TEST_MS       3000 /* lệnh MT <trái> <phải>: chạy động cơ trực tiếp, tự dừng sau mức này */
 #define SENSOR_STALE_MS        50   /* dữ liệu cũ hơn mức này -> dừng xe */
 #define RANGE_STALE_MS        150   /* qRange: hơn 2 chu kỳ sonar (60 ms)   */
 
 /* ----- Tham số mặc định (khớp control_init của Mảng 2) ----- */
-#define DEF_KP_LINE          70.0f   /* chỉnh trên sàn với VB 80: 50 vào cua không kịp, 90 lắc trên đường thẳng */
-#define DEF_KD_LINE           3.5f
+#define DEF_KP_LINE          45.0f   /* chỉnh trên sàn (VB 65, hai bánh cân): 70 lắc và lố khỏi line */
+#define DEF_KD_LINE           8.0f   /* dập lắc khi line dịch nhanh */
 #define DEF_KP_SPD            7.5f
 #define DEF_KI_SPD            1.2f
 #define DEF_KP_DIST           8.0f
-#define DEF_VBASE            80.0f   /* chạy hở trên sàn: 120 quá nhanh để kịp vào cua */
+#define DEF_VBASE            65.0f   /* chạy hở trên sàn: nhanh hơn thì lố khi chỉnh lái */
 
 /* ----- Chạy hở: không dùng encoder để giữ tốc độ -----
  * 1: PWM = (FF_MIN_x + FF_GAIN * rpm_mong_muốn) * TRIM_x, bỏ qua vòng PI tốc độ.

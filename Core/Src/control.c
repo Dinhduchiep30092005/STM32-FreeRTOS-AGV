@@ -119,11 +119,14 @@ void control_line_step(float err, bool valid, float rpmL, float rpmR,
         v_target_L = v_base + u_steer;
         v_target_R = v_base - u_steer;
 
-        // Bánh trong cua không dừng hẳn: xoay tại chỗ quanh một bánh làm thân xe
-        // vặn, mắt cảm biến bên đó bị nâng lên và báo đen sai, xe xoay mãi.
-        float v_min = v_base * LINE_INNER_MIN_FRAC;
-        if (v_target_L < v_min) v_target_L = v_min;
-        if (v_target_R < v_min) v_target_R = v_min;
+        // Lệch ít: bánh trong cua giữ tối thiểu LINE_INNER_MIN_FRAC để xe rẽ vòng
+        // cung, đi êm. Lệch hết cỡ (>= 1.5 mắt, gặp góc vuông): cho bánh trong dừng
+        // hẳn để xe xoay gắt; LINE_SPIN_STOP_MS vẫn chặn trường hợp xoay mãi.
+        if (err > -1.5f && err < 1.5f) {
+            float v_min = v_base * LINE_INNER_MIN_FRAC;
+            if (v_target_L < v_min) v_target_L = v_min;
+            if (v_target_R < v_min) v_target_R = v_min;
+        }
 
         // Lệch từ 1.5 mắt trở lên liên tục quá lâu: xe đang xoay vòng chứ không
         // bám line nữa -> dừng (ControlTask gửi M0).
