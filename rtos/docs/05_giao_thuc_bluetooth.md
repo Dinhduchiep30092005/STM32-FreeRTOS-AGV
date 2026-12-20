@@ -84,8 +84,8 @@ Mỗi lệnh là một dòng chữ in hoa, kết thúc bằng `\n`. Xe luôn tr�
 | `VB x` | Tốc độ cơ bản, rpm (`vBase`) | 0 … 250 | 120 |
 | `FFG x` | Chạy hở: PWM cho mỗi rpm mong muốn (`ffGain`) | 0 … 10 | 1,4 |
 | `FFM x` | Chạy hở: PWM nền để bánh bắt đầu quay (`ffMin`) | 0 … 600 | 60 |
-| `TRL x` | Chạy hở: hệ số bù bánh trái (`trimL`) | 0,5 … 1,5 | 1 |
-| `TRR x` | Chạy hở: hệ số bù bánh phải (`trimR`) | 0,5 … 1,5 | 1 |
+| `TRL x` | Chạy hở: hệ số bù bánh trái (`trimL`) | 0,5 … 3 | 1 |
+| `TRR x` | Chạy hở: hệ số bù bánh phải (`trimR`) | 0,5 … 3 | 1,5 |
 
 Phản hồi: `OK KP1=50.00`. Giá trị ngoài khoảng: `ERR RANGE`.
 

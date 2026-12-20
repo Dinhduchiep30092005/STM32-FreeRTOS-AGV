@@ -63,7 +63,9 @@
 #define DEF_FF_GAIN           1.4f   /* PWM cho mỗi rpm mong muốn              */
 #define DEF_FF_MIN           60.0f   /* PWM nền để bánh thắng ma sát và bắt đầu quay */
 #define DEF_TRIM_L            1.00f  /* hệ số bù bánh trái: tăng nếu xe lệch sang trái */
-#define DEF_TRIM_R            1.00f  /* hệ số bù bánh phải: tăng nếu xe lệch sang phải */
+/* Bánh phải đứng yên ở PWM 228 trên sàn trong khi bánh trái quay (bánh quay
+ * nhẹ, không cọ): động cơ phải cần PWM khởi động cao hơn. */
+#define DEF_TRIM_R            1.50f  /* hệ số bù bánh phải: tăng nếu xe lệch sang phải */
 
 /* ----- Chiều quay động cơ -----
  * 1: đảo chiều bánh đó trong tb6612_set_motor() để khớp cách nối dây A01/A02,

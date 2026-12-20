@@ -53,8 +53,8 @@ static bool set_param(const char *name, float v)
         { "VB",  &gParams.vBase,  0, 250 },
         { "FFG", &gParams.ffGain, 0,  10 },     /* chạy hở: PWM / rpm      */
         { "FFM", &gParams.ffMin,  0, 600 },     /* chạy hở: PWM nền        */
-        { "TRL", &gParams.trimL,  0.5f, 1.5f }, /* chạy hở: bù bánh trái   */
-        { "TRR", &gParams.trimR,  0.5f, 1.5f }, /* chạy hở: bù bánh phải   */
+        { "TRL", &gParams.trimL,  0.5f, 3.0f }, /* chạy hở: bù bánh trái   */
+        { "TRR", &gParams.trimR,  0.5f, 3.0f }, /* chạy hở: bù bánh phải   */
     };
     for (size_t i = 0; i < sizeof tbl / sizeof tbl[0]; i++) {
         if (strcmp(name, tbl[i].name) == 0) {
