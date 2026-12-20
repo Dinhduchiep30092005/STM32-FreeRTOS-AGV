@@ -7,7 +7,7 @@
 
 | Tín hiệu | Chân | Cấu hình CubeMX | Điện áp cấp cho module |
 |---|---|---|---|
-| Dò line TCRT 5 mắt, tín hiệu số | PA0 (S0, trái nhất), PA1, PA2, PA3, PA4 (S4, phải nhất) | GPIO Input (chọn pull-up/pull-down sau khi kiểm tra đầu ra module) | **3,3 V** (PA0–PA4 không chịu được 5 V) |
+| Dò line TCRT 5 mắt, tín hiệu số | PA0 (S1, trái nhất), PA1 (S2), PA2 (S3), PA3 (S4), PA4 (S5, phải nhất); số S1–S5 theo chữ in trên module | GPIO Input (chọn pull-up/pull-down sau khi kiểm tra đầu ra module) | **3,3 V** (PA0–PA4 không chịu được 5 V) |
 | Encoder FC-03 trái/phải | PB6, PB7 | GPIO_EXTI6, EXTI7, cạnh lên (Rising edge); bật ngắt EXTI9_5 | 3,3 V hoặc 5 V (PB6, PB7 chịu được 5 V) |
 | FC-51 trái/phải | PB0, PB1 | GPIO Input | **3,3 V** (PB0, PB1 không chịu được 5 V) |
 | HC-SR04 TRIG | PB9 | GPIO Output Push-Pull; mặc định mức thấp | 5 V |
@@ -22,7 +22,7 @@ Giữ nguyên toàn bộ chân của Mảng 1. Các khối còn lại xếp vào
 
 | Chân | Nối với | Chế độ CubeMX | Mảng |
 |---|---|---|---|
-| PA0–PA4 | Dò line S0…S4 | GPIO Input | 1 |
+| PA0–PA4 | Dò line S1…S5 | GPIO Input | 1 |
 | PA5 | Dự phòng | – | |
 | PA6 | PWMA (TB6612) | TIM3_CH1, PWM 18 kHz | 2 |
 | PA7 | PWMB (TB6612) | TIM3_CH2, PWM 18 kHz | 2 |
@@ -219,7 +219,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t pin)          /* duy nhất, trong app_rtos
 
 ### 3.1. `AGV_Line_Read()`
 
-- Bit 4 = cảm biến trái S0; bit 0 = cảm biến phải S4.
+- Bit 4 = cảm biến trái S1; bit 0 = cảm biến phải S5.
 - Sau chuẩn hóa bằng `AGV_LINE_ACTIVE`, giá trị **1** nghĩa là cảm biến phát hiện line.
 - Sai số tính theo trung bình trọng số:
 
