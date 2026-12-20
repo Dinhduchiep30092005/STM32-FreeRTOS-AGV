@@ -100,7 +100,7 @@ void MX_GPIO_Init(void)
   /*Configure GPIO pins : ENC_L_Pin ENC_R_Pin */
   GPIO_InitStruct.Pin = ENC_L_Pin|ENC_R_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /*Configure GPIO pin : ECHO_Pin */
