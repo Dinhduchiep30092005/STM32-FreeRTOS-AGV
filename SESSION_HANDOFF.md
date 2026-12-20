@@ -1,0 +1,99 @@
+# Bàn giao phiên làm việc: xe AGV dò line (cập nhật 21/12/2026)
+
+File này ghi lại trạng thái xe sau buổi chạy thử dài ngày 20–21/12/2026, để phiên sau làm tiếp mà không phải dò lại từ đầu. Đọc hết mục 1 và 6 trước khi làm gì.
+
+## 1. Tình trạng hiện tại (tóm tắt)
+
+- **Firmware đang nạp trong chip:** commit `9f6a623` (bỏ qua mắt S4). Các commit sau đó trên `main` chỉ có file này.
+- **Xe dò line được:** đoạn thẳng bám êm, đoạn cong thoải đi được, tới góc gần vuông thì rẽ đúng chiều nhưng xoay chậm.
+- **Lượt chạy cuối cùng bị dừng vì pin yếu:** bánh quay chậm dần, rồi trên sàn không quay nổi ở PWM 284, Bluetooth mất kết nối mỗi khi động cơ khởi động (sụt áp). Kê lên thì `MT 400 400` vẫn quay được cả hai bánh. **Việc đầu tiên khi làm tiếp: sạc đầy pin.**
+- **Đề xuất đang chờ người dùng đồng ý:** nới `LINE_SPIN_STOP_MS` từ 1500 lên 3000 ms, vì ở góc vuông xe (pin yếu) xoay chưa xong đã bị cơ chế chống xoay dừng.
+
+## 2. Phần cứng: những gì đã biết
+
+| Bộ phận | Tình trạng |
+|---|---|
+| MCU | Blue Pill clone, Device ID `0x414` (AIR32F103?), đã có 3 sửa cho clone (xem `rtos/docs/01_cau_hinh_cubemx.md`, phụ lục) |
+| Nguồn | Pin 2 cell 18650 → LM2596 5V → AMS1117 3,3V. Tụ 2 × 220 µF ở VM của TB6612, 220 µF ở HC-05 |
+| Bluetooth | Module BLE (bán dưới tên HC-05), địa chỉ `99:0B:4B:6C:F8:12`, UART 38400. Windows không tạo cổng COM, dùng `bleak`. Đã xoá HC-05 khỏi danh sách thiết bị Windows (nếu ghép nối, Windows giữ kết nối và module ngừng phát sóng) |
+| TB6612 | **Kênh B hỏng chiều BIN2** (BIN2 = HIGH thì bánh đứng). Đang lái kênh B bằng BIN1 (`MOTOR_R_INVERT 0`) và đã **đổi chỗ hai dây động cơ ở B01/B02**. Kênh A dùng `MOTOR_L_INVERT 1`. Thay TB6612 mới thì phải xem lại hai cờ này và dây B01/B02 |
+| Động cơ | Kênh A = bánh trái, kênh B = bánh phải (nhìn từ sau xe). Dây bánh trái từng đứt (đã hàn lại); dây chập chờn từng làm các lần chỉnh PWM nền bị sai |
+| Encoder FC-03 | Chỉ còn 1 con tốt, gắn ở **bánh trái** nhưng **nối vào PB7** (cột `rpmR` trong telemetry). Con ở bánh phải không đếm (mắt không nhận khe). PB6/PB7 đã có pull-up trong chip nên tháo FC-03 cũng không sao |
+| Cảm biến line 5 mắt | Không có biến trở. Mức logic: **LOW = thấy line** (`AGV_LINE_ACTIVE GPIO_PIN_RESET`, đúng). Mắt cách sàn nên khoảng 4–5 mm; quá cao thì báo đen sai, quá thấp thì line lọt khe giữa hai mắt. **Mắt S4 báo đen sai** (cả khi đứng yên trên sàn trống) → đang tắt S4 bằng `AGV_LINE_USE_MASK 0x1D`. Sửa/thay S4 xong thì đặt lại `0x1F` |
+| HC-SR04 | Chưa đo được (`cm = -1`), từng bị nóng. Nghi cắm ngược VCC/GND hoặc đã hỏng. Chưa sửa → **xe không dừng khi gặp vật cản** |
+| Bánh xoay sau | Nếu nằm ngang lúc xuất phát thì đẩy xe lệch. Trước mỗi lượt: đẩy tay xe về trước ~5 cm |
+| Line | Băng keo điện đen 2 lớp dán cạnh nhau (rộng ~3,5 cm) trên sàn gỗ. Góc gần vuông là chỗ khó nhất; nên bo cong bán kính ~20 cm |
+
+**Bài học về môi trường:** mọi vật màu tối sát line (laptop, áo khoác, ống quần, chân ghế, dây sạc) đều bị cảm biến coi là line. Giữ cách line ≥ 30 cm.
+
+## 3. Firmware: các tính năng đã thêm trong phiên
+
+Tất cả nằm trên `main`. Hằng số chỉnh ở `Core/Inc/app_config.h` (trừ hai cái ghi chú khác).
+
+| Tính năng | Chỗ | Ghi chú |
+|---|---|---|
+| Chạy hở (không dùng encoder) | `CTRL_OPEN_LOOP 1` | PWM = (FFMx + FFG × rpm) × TRx. Có đủ 2 encoder thì đặt 0 (khi đó nối encoder trái → PB6, phải → PB7) |
+| PWM nền riêng mỗi bánh | `DEF_FF_MIN_L/R` = 200/200 | Lệnh `FFML`, `FFMR` |
+| Đảo chiều động cơ | `MOTOR_L_INVERT 1`, `MOTOR_R_INVERT 0` | Xem mục 2 (TB6612) |
+| Xoá cờ vật cản khi M0/M1/M2 | `app_mode.c` | |
+| Sai lệch line dạng số lẻ | `control_line_step(float err, bool valid, …)` | Bước 0,5, không làm tròn |
+| Lọc nhóm mắt | `agv_line.c` | Nhiều nhóm tách rời → lấy nhóm gần vị trí lần trước |
+| Tắt mắt hỏng | `AGV_LINE_USE_MASK` (trong `agv_sensor_board.h`) | `0x1D` = bỏ S4; mắt hai bên mắt bị tắt coi như liền nhau |
+| Lọc chống dội mắt | `LINE_DEBOUNCE_N` (trong `agv_sensor_board.h`) | Đang = 1 (tắt) vì làm chậm phản ứng ở cua |
+| Cả 5 mắt đen | `LINE_ALL_BLACK_STOP_MS 500` | Giữ hướng cũ; quá 0,5 s thì về IDLE |
+| Giữ hướng khi line vừa mất | `LINE_LOST_HOLD_MS 200` | |
+| Tìm line | `LINE_SEARCH_V 100` (lệnh `SV`), `LINE_SEARCH_FLIP_MS 1500`, `LINE_LOST_IDLE_MS 4000` | Xoay về phía line vừa mất; 1,5 s chưa thấy thì đổi phía; 4 s thì IDLE |
+| Giảm tốc khi vào cua | `LINE_CURVE_SLOW_FRAC 0.6` | Lệch 2 mắt còn 40% tốc độ |
+| Bánh trong cua tối thiểu | `LINE_INNER_MIN_FRAC 0.25` | Chỉ khi chỉ còn S1/S5 (err = ±2) mới cho bánh trong dừng |
+| Chống xoay mãi | `LINE_SPIN_STOP_MS 1500` | err = ±2 liên tục quá mức này → IDLE. **Đề xuất nới lên 3000** |
+| Khởi động mềm | `SOFT_START_MS 300` | |
+| Lệnh thử động cơ | `MT <trái> <phải>` | Chỉ khi IDLE, tự dừng sau 3 s, tự xoá cờ ESTOP |
+
+**Tham số mặc định hiện tại:** `VB 60`, `KP1 55`, `KD1 8`, `SV 100`, `FFG 1.4`, `FFML 200`, `FFMR 200`, `TRL 1`, `TRR 1`.
+
+**Kết quả chỉnh tham số trên sàn (để khỏi thử lại):**
+- `KP1 90` ở VB 80: bẻ lái hết mức ngay trên đường thẳng.
+- `KP1 60, KD1 12, VB 55` (không có giảm tốc khi vào cua): qua được góc gắt nhưng lắc mạnh trên đoạn thẳng.
+- `KP1 45, KD1 8, VB 65`: đoạn thẳng êm, góc gắt rẽ không kịp.
+- Giảm tốc khi vào cua là cách giải quyết mâu thuẫn trên; `0.7` thì ôm cua quá đà ở đoạn cong nhẹ, `0.6` cân bằng hơn.
+- `SV 140`: tìm line nhanh nhưng xoay lố qua line (đi ziczac); `60` quá chậm.
+
+## 4. Lệnh Bluetooth hay dùng
+
+`M1` dò line, `M0` về IDLE, `S` dừng khẩn, `GET` xem tham số, `MT l r` thử động cơ, và các lệnh chỉnh `VB KP1 KD1 FFML FFMR TRL TRR SV`. Bảng đầy đủ: `rtos/docs/05_giao_thuc_bluetooth.md`.
+
+Plotter: `python tools/telemetry_plot.py --ble` (ô lệnh gõ được mọi lệnh trên; Space = dừng; log CSV ở `tools/logs/`).
+
+Telemetry: `T,<tick>,<mode>,<bits>,<err×10>,<rpmL>,<rpmR>,<pwmL>,<pwmR>,<cm>`; `bits` bit 4 = S1 … bit 0 = S5; mode 0 IDLE, 1 LINE, 2 FOLLOW, 3 STOP. Encoder còn tốt nằm ở cột `rpmR` (bánh trái).
+
+## 5. Build và nạp
+
+```bash
+# build (Git Bash)
+export PATH="/c/Users/OS/AppData/Local/stm32cube/bundles/gnu-tools-for-stm32/13.3.1+st.9/bin:$PATH:$(ls -d /c/Users/OS/AppData/Local/stm32cube/bundles/cmake/*/bin | head -1):$(ls -d /c/Users/OS/AppData/Local/stm32cube/bundles/ninja/*/bin | head -1)"
+cmake --build build/Debug
+
+# nạp (cần bật pin + ST-LINK nối SWDIO/SWCLK/GND)
+"/c/Users/OS/.vscode/extensions/stmicroelectronics.stm32cube-ide-core-1.6.0-win32-x64/resources/binaries/win32/x86_64/cube.exe" programmer -c port=SWD mode=Normal -d build/Debug/AGV_Project.elf -v -rst
+```
+
+Lỗi nạp hay gặp: `No debug probe detected` (ST-LINK chưa cắm USB / USB lỏng), `DEV_CONNECT_ERR` hoặc `Unable to get core ID` (dây SWD lỏng, chưa bật pin), thiết bị "STM32 STLink" ở trạng thái Error trong Device Manager (rút ra cắm lại cổng khác).
+
+Python: `C:\Users\OS\AppData\Local\Programs\Python\Python313\python.exe` (chạy script với `-I -X utf8`).
+
+## 6. Việc tiếp theo (theo thứ tự)
+
+1. **Sạc đầy pin**, rồi kê bánh lên chạy `MT 400 400` để chắc Bluetooth không mất khi động cơ khởi động.
+2. Hỏi người dùng có đồng ý **nới `LINE_SPIN_STOP_MS` lên 3000** không; nếu có thì sửa, nạp, chạy lại vòng line (pin đầy) và xem video.
+3. **Sửa hoặc thay mắt S4** (kiểm tra mắt có cong/cao/bẩn không, hoặc dây S4 → PA3), rồi đặt lại `AGV_LINE_USE_MASK 0x1F`.
+4. **Bo tròn các góc gần vuông** của đường chạy (bán kính ~20 cm) nếu xe vẫn khó qua góc.
+5. **Sửa HC-SR04** (kiểm tra thứ tự VCC–Trig–Echo–GND, thay module nếu hỏng) để xe dừng khi gặp vật cản, rồi thử `M2`.
+6. Khi có đủ 2 FC-03: chạy kín (`CTRL_OPEN_LOOP 0`), cân lại `KP2/KI2`, cân nhắc đo tốc độ theo chu kỳ xung thay vì đếm xung (đếm xung trong 100 ms chỉ phân giải 30 rpm).
+7. Khi thay TB6612: đặt lại `MOTOR_R_INVERT`, kiểm tra dây B01/B02.
+
+## 7. Cách làm việc với người dùng
+
+- Trả lời bằng tiếng Việt.
+- Xong mỗi phần thì commit và push luôn, không cần hỏi.
+- Người dùng gửi video sau mỗi lượt chạy; trích khung hình bằng OpenCV (`cv2`, đã cài) để xem. Đối chiếu video với log telemetry trước khi kết luận, vì nhiều lần log một mình đã dẫn tới kết luận sai.
+- Trước khi gửi `M1`, kiểm tra cảm biến thấy line ở giữa; luôn gửi `S` ở cuối lượt.
