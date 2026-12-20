@@ -116,15 +116,22 @@ void control_line_step(float err, bool valid, float rpmL, float rpmR,
         // u_steer cùng dấu với err: err > 0 (line bên phải) -> bánh trái nhanh hơn
         // err là số lẻ (bước 0.5): lệch nửa mắt chỉ chỉnh nửa mức, không bị làm tròn lên 1
         float u_steer = pid_update(&pid_line, err, 0.0f, dt);
-        v_target_L = v_base + u_steer;
-        v_target_R = v_base - u_steer;
 
-        // Bánh trong cua giữ tối thiểu LINE_INNER_MIN_FRAC để xe rẽ vòng cung, đi
-        // êm. Chỉ khi line ở sát mép ngoài cùng (chỉ còn S1 hoặc S5, err = ±2: sắp
-        // mất line, thường là góc vuông) mới cho bánh trong dừng để xe xoay gắt.
-        // Cho dừng từ ±1.5 thì xe xoay quá đà trên đoạn cong thoải và lạc line.
+        // Giảm tốc khi vào cua: line càng lệch thì tốc độ tiến càng giảm (lệch 2
+        // mắt còn 1 - LINE_CURVE_SLOW_FRAC), lực rẽ u_steer giữ nguyên. Tỉ lệ rẽ /
+        // tiến tăng nên xe ôm cua gắt hơn mà không cần KP1 cao (KP1 cao làm lắc
+        // trên đường thẳng); đi chậm trong cua cũng ít lố hơn.
+        float a = (err < 0.0f) ? -err : err;
+        if (a > 2.0f) a = 2.0f;
+        float v_eff = v_base * (1.0f - LINE_CURVE_SLOW_FRAC * a / 2.0f);
+        v_target_L = v_eff + u_steer;
+        v_target_R = v_eff - u_steer;
+
+        // Bánh trong cua giữ tối thiểu LINE_INNER_MIN_FRAC (của tốc độ đã giảm) để
+        // xe rẽ vòng cung. Chỉ khi line ở sát mép ngoài cùng (chỉ còn S1 hoặc S5,
+        // err = ±2: sắp mất line) mới cho bánh trong dừng để xe xoay gắt.
         if (err > -2.0f && err < 2.0f) {
-            float v_min = v_base * LINE_INNER_MIN_FRAC;
+            float v_min = v_eff * LINE_INNER_MIN_FRAC;
             if (v_target_L < v_min) v_target_L = v_min;
             if (v_target_R < v_min) v_target_R = v_min;
         }
