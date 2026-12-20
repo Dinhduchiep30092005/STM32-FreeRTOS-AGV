@@ -70,7 +70,12 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
+  /* Chip clone trên board (Device ID 0x414) khởi động qua ROM và để địa chỉ 0 trỏ vào
+   * bảng vector của ROM, không phải Flash. Với VTOR = 0 (mặc định), ngắt đầu tiên
+   * (TIM4 tick trong HAL_Init) nhảy vào ROM và chip treo. Trỏ VTOR về Flash trước khi
+   * bật bất kỳ ngắt nào. Vô hại với STM32 chính hãng. */
+  SCB->VTOR = FLASH_BASE;
+  __DSB();
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/

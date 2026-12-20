@@ -75,7 +75,10 @@ void HAL_MspInit(void)
 
   /** NOJTAG: JTAG-DP Disabled and SW-DP Enabled
   */
-  __HAL_AFIO_REMAP_SWJ_NOJTAG();
+  /* TẮT CÓ CHỦ Ý: trên chip clone của board (Device ID 0x414), ghi SWJ_CFG = NOJTAG làm chip
+   * reset ngay ở ngắt kế tiếp. Hệ quả: PB3, PB4, PA15 vẫn là chân JTAG (DBG1, DBG2, còi không
+   * dùng được). CubeMX sinh lại code sẽ thêm lại dòng dưới: phải xóa/comment lại. */
+  /* __HAL_AFIO_REMAP_SWJ_NOJTAG(); */
 
   /* USER CODE BEGIN MspInit 1 */
 

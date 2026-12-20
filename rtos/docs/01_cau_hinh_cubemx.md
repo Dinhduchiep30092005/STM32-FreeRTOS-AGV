@@ -210,3 +210,19 @@ Tạm thời viết `app_rtos_init()` chỉ tạo một task nháy LED PC13 mỗ
 | Build | 0 error, RAM dùng dưới 16 KB (Build Analyzer) |
 
 Đạt cả ba thì chuyển sang [`02_giao_dien_module.md`](02_giao_dien_module.md).
+
+---
+
+## Phụ lục: chip clone trên board (Device ID 0x414)
+
+Chip trên Blue Pill của nhóm không phải STM32F103 chính hãng: ST-Link đọc ra Device ID `0x414`, Flash 256 KB, khởi động qua ROM riêng (có dấu hiệu là dòng AIR32F103). Code CubeMX chạy nguyên bản thì chip treo ngay sau `HAL_Init()`: đèn PC13 không nháy, UART không gửi gì. Đã sửa ba chỗ:
+
+| Hiện tượng | Nguyên nhân | Sửa ở |
+|---|---|---|
+| Ngắt đầu tiên (TIM4 tick) nhảy vào ROM, chip treo | ROM để địa chỉ 0 trỏ vào bảng vector của ROM; `VTOR = 0` mặc định | `main.c`, `USER CODE BEGIN 1`: `SCB->VTOR = FLASH_BASE;` |
+| Chip reset ở ngắt kế tiếp sau `HAL_MspInit()` | Ghi `SWJ_CFG = NOJTAG` (`__HAL_AFIO_REMAP_SWJ_NOJTAG()`) | `stm32f1xx_hal_msp.c`: dòng này đã bị comment. **CubeMX sinh lại code sẽ thêm lại, phải comment lại** |
+| FreeRTOS dừng ở `configASSERT` trong `xPortStartScheduler` | Chip chỉ có 3 bit ưu tiên NVIC (STM32 thật có 4) | `FreeRTOSConfig.h`, `USER CODE BEGIN Defines`: ghi số cho hai mức ưu tiên kernel, `#undef configPRIO_BITS` |
+
+Hệ quả của việc không tắt JTAG: PB3, PB4 (chân đo thời gian) và **PA15 (còi)** vẫn là chân JTAG, không điều khiển được như GPIO. PA15 (JTDI) có pull-up nội, nên nếu nối mạch còi vào PA15 thì transistor có thể dẫn nhẹ và còi kêu rè: chưa nối còi cho đến khi chuyển nó sang chân khác (ví dụ PA5 đang trống).
+
+Firmware chẩn đoán để kiểm tra chip, thạch anh và PLL mà không cần HAL/FreeRTOS: [`tools/diag`](../../tools/diag/diag.c).

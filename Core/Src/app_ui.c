@@ -25,12 +25,21 @@ void UiTask(void *arg)
     SensorData_t s; RangeData_t r; CtrlOut_t c;
     char line[22];
 
-    ssd1306_Init();
+    /* Chỉ dùng OLED khi nó trả lời trên I2C. Không có OLED (chưa lắp, hỏng, lỏng dây) thì
+     * bỏ qua phần vẽ để LED, còi và đèn PC13 vẫn chạy; cứ khoảng 2 s dò lại một lần. */
+    bool oled = (HAL_I2C_IsDeviceReady(&SSD1306_I2C_PORT, SSD1306_I2C_ADDR, 2, 10) == HAL_OK);
+    if (oled) ssd1306_Init();
 
     for (;;) {
         vTaskDelayUntil(&last, pdMS_TO_TICKS(UI_PERIOD_MS));
         n++;
         HAL_GPIO_TogglePin(LED_BOARD_GPIO_Port, LED_BOARD_Pin);   /* "còn sống" */
+
+        if (!oled && (n % 20) == 0 &&
+            HAL_I2C_IsDeviceReady(&SSD1306_I2C_PORT, SSD1306_I2C_ADDR, 2, 10) == HAL_OK) {
+            ssd1306_Init();
+            oled = true;
+        }
         EventBits_t ev = xEventGroupGetBits(egSystem);
 
         /* --- LED, còi: mỗi 100 ms --- */
@@ -41,7 +50,7 @@ void UiTask(void *arg)
         else                                               { LED_G((n % 10) < 5); LED_R(0); BUZ(0); }
 
         /* --- OLED: mỗi 200 ms --- */
-        if (n & 1) continue;
+        if (!oled || (n & 1)) continue;
         xQueuePeek(qSensor, &s, 0);
         xQueuePeek(qRange,  &r, 0);
         xQueuePeek(qCtrl,   &c, 0);

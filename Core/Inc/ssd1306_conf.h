@@ -17,6 +17,10 @@
  * Nếu hàn điện trở ADDR_SELECT sang 0x7A thì đổi thành (0x3D << 1). */
 #define SSD1306_I2C_ADDR        (0x3C << 1)
 
+/* Thời gian chờ mỗi lần ghi I2C (ms). Thư viện gốc dùng HAL_MAX_DELAY: mất OLED giữa chừng
+ * (lỏng dây, kẹt bus) thì UiTask treo mãi. */
+#define SSD1306_I2C_TIMEOUT_MS  20
+
 /* Màn OLED 1.3" dùng chip SH1106: RAM rộng 132 cột, 128 cột hiển thị bắt đầu từ cột 2.
  * Thiếu dòng này hình sẽ lệch 2 px và có sọc rác ở mép. Nếu module là SSD1306 thật
  * (hình lệch 2 px sang phải khi bật) thì xóa dòng này. */

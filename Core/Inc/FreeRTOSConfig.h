@@ -150,6 +150,17 @@ standard names. */
 
 /* USER CODE BEGIN Defines */
 /* Section where parameter definitions can be added (for instance, to override default ones in FreeRTOS.h) */
+
+/* Chip clone trên board (Device ID 0x414) chỉ có 3 bit ưu tiên NVIC (đọc lại 0xE0),
+ * STM32F103 chính hãng có 4 bit. Giữ nguyên cách mã hóa 4 bit (giá trị số không đổi:
+ * 15 << 4 = 0xF0, 5 << 4 = 0x50); phần cứng 3 bit tự bỏ bit thấp (0x50 -> 0x40,
+ * 0xF0 -> 0xE0), thứ tự ưu tiên giữa các ngắt (5 và 15) vẫn đúng.
+ * Bỏ configPRIO_BITS để port.c không dừng ở configASSERT kiểm tra số bit. */
+#undef  configKERNEL_INTERRUPT_PRIORITY
+#define configKERNEL_INTERRUPT_PRIORITY      ( 15 << 4 )
+#undef  configMAX_SYSCALL_INTERRUPT_PRIORITY
+#define configMAX_SYSCALL_INTERRUPT_PRIORITY ( 5 << 4 )
+#undef  configPRIO_BITS
 /* USER CODE END Defines */
 
 #endif /* FREERTOS_CONFIG_H */
