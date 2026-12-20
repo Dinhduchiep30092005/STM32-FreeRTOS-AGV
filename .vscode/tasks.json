@@ -19,7 +19,8 @@
             "command": "cube",
             "args": [
                 "programmer",
-                "-c", "port=SWD", "mode=UR",
+                // mode=UR cần dây NRST; ST-LINK clone 4 dây không có nên dùng Normal.
+                "-c", "port=SWD", "mode=Normal",
                 "-d", "${workspaceFolder}/build/Debug/AGV_Project.elf",
                 "-v",
                 "-rst"
