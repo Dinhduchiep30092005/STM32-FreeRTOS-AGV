@@ -58,8 +58,10 @@
  *    Dùng khi encoder hỏng hoặc thiếu (hiện chỉ còn 1 FC-03 chạy được).
  * 0: vòng PI tốc độ dùng encoder như thiết kế (cần đủ 2 encoder). */
 #define CTRL_OPEN_LOOP          1
-#define DEF_FF_GAIN           2.0f   /* PWM cho mỗi rpm mong muốn              */
-#define DEF_FF_MIN          150.0f   /* PWM nền để bánh thắng ma sát và bắt đầu quay */
+/* Đo khi kê bánh (encoder còn tốt): PWM 150/250/350/500 -> 96/161/199/352 rpm,
+ * khớp rpm ≈ 0,715 x (PWM - 30) -> FFG ≈ 1,4. FFM lấy 60 (dư cho tải trên sàn). */
+#define DEF_FF_GAIN           1.4f   /* PWM cho mỗi rpm mong muốn              */
+#define DEF_FF_MIN           60.0f   /* PWM nền để bánh thắng ma sát và bắt đầu quay */
 #define DEF_TRIM_L            1.00f  /* hệ số bù bánh trái: tăng nếu xe lệch sang trái */
 #define DEF_TRIM_R            1.00f  /* hệ số bù bánh phải: tăng nếu xe lệch sang phải */
 

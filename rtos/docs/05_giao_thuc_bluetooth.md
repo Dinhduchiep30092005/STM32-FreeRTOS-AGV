@@ -82,8 +82,8 @@ Mỗi lệnh là một dòng chữ in hoa, kết thúc bằng `\n`. Xe luôn tr�
 | `KI2 x` | Ki vòng trong (`kiSpd`) | 0 … 50 | 1,2 |
 | `KPD x` | Kp khoảng cách (`kpDist`) | 0 … 50 | 8 |
 | `VB x` | Tốc độ cơ bản, rpm (`vBase`) | 0 … 250 | 120 |
-| `FFG x` | Chạy hở: PWM cho mỗi rpm mong muốn (`ffGain`) | 0 … 10 | 2 |
-| `FFM x` | Chạy hở: PWM nền để bánh bắt đầu quay (`ffMin`) | 0 … 600 | 150 |
+| `FFG x` | Chạy hở: PWM cho mỗi rpm mong muốn (`ffGain`) | 0 … 10 | 1,4 |
+| `FFM x` | Chạy hở: PWM nền để bánh bắt đầu quay (`ffMin`) | 0 … 600 | 60 |
 | `TRL x` | Chạy hở: hệ số bù bánh trái (`trimL`) | 0,5 … 1,5 | 1 |
 | `TRR x` | Chạy hở: hệ số bù bánh phải (`trimR`) | 0,5 … 1,5 | 1 |
 
