@@ -9,6 +9,10 @@ Cách dùng:
     python telemetry_plot.py                  tự tìm cổng COM của HC-05
     python telemetry_plot.py --port COM7      chỉ định cổng
     python telemetry_plot.py --list           liệt kê các cổng COM
+    python telemetry_plot.py --ble            module BLE (HM-10/HC-08/AT-09 in tên "HC-05"):
+                                              kết nối thẳng qua BLE, không cần cổng COM
+    python telemetry_plot.py --ble 99:0B:4B:6C:F8:12   chỉ định tên hoặc địa chỉ BLE
+    python telemetry_plot.py --ble-scan       liệt kê thiết bị BLE xung quanh
     python telemetry_plot.py --demo           chạy với dữ liệu giả, không cần xe
     python telemetry_plot.py --replay logs/x.csv --save hinh.png
                                               vẽ lại file log đã ghi (để đưa vào báo cáo)
@@ -19,7 +23,7 @@ Khi chạy trực tiếp, mọi dòng telemetry được ghi vào tools/logs/tel
     Nút M1 / M2 / M0 / STOP, hoặc phím 1 / 2 / 0 / Space (Space = dừng khẩn cấp)
     Ô "Lệnh": gõ lệnh bất kỳ (KP1 50, VB 100, GET, ...) rồi Enter
 
-Cần: pip install pyserial matplotlib
+Cần: pip install pyserial matplotlib      (thêm bleak nếu dùng --ble)
 """
 
 import argparse
@@ -194,10 +198,134 @@ def find_hc05_port():
     return None
 
 
+BLE_UART_SERVICE = "0000ffe0-0000-1000-8000-00805f9b34fb"
+BLE_UART_CHAR = "0000ffe1-0000-1000-8000-00805f9b34fb"   # notify (xe -> laptop) + write
+
+
+def _looks_like_address(s):
+    return len(s) == 17 and s.count(":") == 5
+
+
+class BleSerial:
+    """
+    Giả cổng serial qua BLE UART (dịch vụ FFE0, đặc tính FFE1) của các module HM-10/HC-08/AT-09.
+    bleak chạy asyncio trong một luồng riêng; read()/write() dùng được từ luồng thường như pyserial.
+    """
+
+    def __init__(self, target, timeout=10.0):
+        import asyncio
+        import queue
+        self._asyncio = asyncio
+        self._queue = queue
+        self.rx = queue.Queue()
+        self.connected = False
+        self.client = None
+        self.loop = asyncio.new_event_loop()
+        threading.Thread(target=self.loop.run_forever, daemon=True).start()
+        fut = asyncio.run_coroutine_threadsafe(self._connect(target, timeout), self.loop)
+        fut.result(timeout + 20)
+
+    async def _connect(self, target, timeout):
+        from bleak import BleakClient, BleakScanner
+        if _looks_like_address(target):
+            dev = await BleakScanner.find_device_by_address(target, timeout=timeout)
+        else:
+            def match(d, adv):
+                name = d.name or adv.local_name or ""
+                return name == target
+            dev = await BleakScanner.find_device_by_filter(match, timeout=timeout)
+        if dev is None:
+            raise RuntimeError(f"Không tìm thấy thiết bị BLE '{target}'. Xe đã bật chưa? "
+                               "Chạy --ble-scan để xem các thiết bị quanh đây.")
+        self.client = BleakClient(dev, disconnected_callback=self._on_disconnect)
+        await self.client.connect()
+        char = self.client.services.get_characteristic(BLE_UART_CHAR)
+        if char is None:
+            raise RuntimeError(f"{dev.address} không có đặc tính FFE1 (không phải module BLE UART)")
+        # Đặc tính chỉ khai 'write' thì phải ghi có phản hồi
+        self._write_response = "write-without-response" not in char.properties
+        await self.client.start_notify(BLE_UART_CHAR, self._on_data)
+        self.connected = True
+        self.address = dev.address
+
+    def _on_data(self, _char, data):
+        self.rx.put(bytes(data))
+
+    def _on_disconnect(self, _client):
+        self.connected = False
+
+    @property
+    def in_waiting(self):
+        return 0
+
+    def read(self, n=1):
+        try:
+            chunks = [self.rx.get(timeout=0.2)]
+        except self._queue.Empty:
+            if not self.connected:
+                raise ConnectionError("BLE đã ngắt kết nối")
+            return b""
+        while True:
+            try:
+                chunks.append(self.rx.get_nowait())
+            except self._queue.Empty:
+                return b"".join(chunks)
+
+    def write(self, data):
+        if not self.connected:
+            raise ConnectionError("BLE đã ngắt kết nối")
+        for i in range(0, len(data), 20):      # gói BLE mặc định tối đa 20 byte
+            fut = self._asyncio.run_coroutine_threadsafe(
+                self.client.write_gatt_char(BLE_UART_CHAR, data[i:i + 20],
+                                            response=self._write_response), self.loop)
+            fut.result(5)
+
+    def close(self):
+        if self.client is not None and self.connected:
+            fut = self._asyncio.run_coroutine_threadsafe(self.client.disconnect(), self.loop)
+            try:
+                fut.result(5)
+            except Exception:
+                pass
+        self.connected = False
+        self.loop.call_soon_threadsafe(self.loop.stop)
+
+
+def ble_scan(timeout=8.0):
+    import asyncio
+    from bleak import BleakScanner
+
+    async def scan():
+        return await BleakScanner.discover(timeout=timeout, return_adv=True)
+
+    print(f"Quét BLE {timeout:.0f} giây...")
+    found = asyncio.run(scan())
+    rows = sorted(found.values(), key=lambda da: -da[1].rssi)
+    for dev, adv in rows:
+        name = dev.name or adv.local_name
+        if name:
+            print(f"  {dev.address}  rssi={adv.rssi:4}  {name}")
+    print("Dùng: --ble <tên> hoặc --ble <địa chỉ>")
+
+
 def open_serial(args):
     if args.demo:
         print("Chế độ demo: dữ liệu giả, không cần xe. Bấm M1 / M2 để đổi chế độ.")
         return FakeSerial()
+    if args.ble:
+        try:
+            import bleak  # noqa: F401
+        except ImportError:
+            print("Chưa cài bleak: chạy  python -m pip install bleak")
+            sys.exit(1)
+        print(f"Đang tìm và kết nối BLE '{args.ble}'...")
+        try:
+            ser = BleSerial(args.ble)
+        except Exception as e:
+            print(f"Không kết nối được BLE: {e}")
+            sys.exit(1)
+        print(f"Đã kết nối BLE {ser.address}. Đèn trên module phải chuyển sang sáng đứng.")
+        return ser
     import serial
     port = args.port or find_hc05_port()
     if not port:
@@ -481,6 +609,9 @@ def main():
     ap.add_argument("--baud", type=int, default=BAUD_DEFAULT, help="mặc định 9600")
     ap.add_argument("--window", type=float, default=20, help="số giây hiển thị (mặc định 20)")
     ap.add_argument("--list", action="store_true", help="liệt kê cổng COM rồi thoát")
+    ap.add_argument("--ble", nargs="?", const="HC-05", metavar="TÊN|ĐỊA_CHỈ",
+                    help="kết nối module BLE UART (FFE0/FFE1); mặc định tên HC-05")
+    ap.add_argument("--ble-scan", action="store_true", help="liệt kê thiết bị BLE rồi thoát")
     ap.add_argument("--demo", action="store_true", help="dùng dữ liệu giả, không cần xe")
     ap.add_argument("--no-log", action="store_true", help="không ghi file CSV")
     ap.add_argument("--replay", metavar="CSV", help="vẽ lại một file log đã ghi")
@@ -494,6 +625,9 @@ def main():
     if args.list:
         for p in list_ports():
             print(f"{p.device:8} {p.description}   [{p.hwid}]")
+        return
+    if args.ble_scan:
+        ble_scan()
         return
     if args.replay:
         run_replay(args)

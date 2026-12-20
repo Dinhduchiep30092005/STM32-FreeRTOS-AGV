@@ -55,7 +55,7 @@ AT+UART=115200,0,0       → OK
 
 Trong Serial Bluetooth Terminal: **Settings → Send → Newline = LF** (lệnh phải kết thúc bằng `\n`).
 
-Vẽ đồ thị trên laptop: ghép nối HC-05 với laptop (Windows tạo cổng COM ảo), rồi chạy [`tools/telemetry_plot.py`](../../tools/telemetry_plot.py) (`pip install pyserial matplotlib`). Script vẽ trực tiếp chế độ, sai số line, rpm, PWM, khoảng cách; có nút M1/M2/M0/STOP; ghi log CSV vào `tools/logs/`. Thử không cần xe: `python tools/telemetry_plot.py --demo`.
+Vẽ đồ thị trên laptop: ghép nối HC-05 với laptop (Windows tạo cổng COM ảo), rồi chạy [`tools/telemetry_plot.py`](../../tools/telemetry_plot.py) (`pip install pyserial matplotlib`). Script vẽ trực tiếp chế độ, sai số line, rpm, PWM, khoảng cách; có nút M1/M2/M0/STOP; ghi log CSV vào `tools/logs/`. Thử không cần xe: `python tools/telemetry_plot.py --demo`. Nếu module là loại BLE (Windows ghép nối không hỏi PIN, không tạo cổng COM; dịch vụ `FFE0`) thì cài thêm `bleak` và chạy với `--ble`.
 
 ---
 
