@@ -36,7 +36,7 @@ static int16_t speed_to_pwm(PID_t *pid, float v_target, float rpm,
 
 void control_init(void) {
     // PID Line (vòng ngoài): err [-2..+2] -> chênh lệch tốc độ [-100..+100 rpm]
-    pid_init(&pid_line, 45.0f, 0.0f, 3.5f, -100.0f, 100.0f, 20.0f);
+    pid_init(&pid_line, DEF_KP_LINE, 0.0f, DEF_KD_LINE, -100.0f, 100.0f, 20.0f);
     // PID Khoảng cách: khoảng cách -> V_base [-150..+150 rpm]
     pid_init(&pid_dist, 8.0f, 0.2f, 1.0f, -150.0f, 150.0f, 50.0f);
     // PID Tốc độ 2 bánh (vòng trong): sai số rpm -> xung PWM [0..+1000], chỉ chạy tiến

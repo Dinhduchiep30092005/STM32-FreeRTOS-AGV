@@ -46,7 +46,7 @@
 #define RANGE_STALE_MS        150   /* qRange: hơn 2 chu kỳ sonar (60 ms)   */
 
 /* ----- Tham số mặc định (khớp control_init của Mảng 2) ----- */
-#define DEF_KP_LINE          45.0f
+#define DEF_KP_LINE          90.0f   /* 45 rẽ quá yếu khi chạy hở: cua phải bị trôi ra khỏi line */
 #define DEF_KD_LINE           3.5f
 #define DEF_KP_SPD            7.5f
 #define DEF_KI_SPD            1.2f
@@ -65,7 +65,7 @@
  * 130; bánh phải (kênh B, TB6612 hư một phần) cần cao hơn hẳn: hai bánh cùng
  * 228 xe lệch phải, 318/477 xe lệch trái -> bánh phải cần khoảng +100 PWM. */
 #define DEF_FF_MIN_L        130.0f   /* PWM nền bánh trái  */
-#define DEF_FF_MIN_R        230.0f   /* PWM nền bánh phải  */
+#define DEF_FF_MIN_R        200.0f   /* PWM nền bánh phải (230 bù quá tay khi chạy trên sàn) */
 #define DEF_TRIM_L            1.00f  /* hệ số bù bánh trái: tăng nếu xe lệch sang trái */
 #define DEF_TRIM_R            1.00f  /* hệ số bù bánh phải: tăng nếu xe lệch sang phải */
 
