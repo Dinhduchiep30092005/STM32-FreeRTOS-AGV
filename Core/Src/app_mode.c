@@ -26,7 +26,11 @@ void ModeTask(void *arg)
         TickType_t  now  = xTaskGetTickCount();
         EventBits_t next = mode;
 
-        /* ---------- Hàng 1-4: lệnh người dùng, ưu tiên trước ---------- */
+        /* ---------- Hàng 1-4: lệnh người dùng, ưu tiên trước ----------
+         * M0/M1/M2 xóa luôn cờ vật cản: cờ chỉ được SonarTask xóa khi đo
+         * được > OBSTACLE_CLEAR_CM, nên nếu siêu âm ngừng trả lời sau một
+         * lần đo gần thì cờ bị kẹt mãi. Vật cản còn thật thì SonarTask
+         * đặt lại cờ ở lần đo kế tiếp (60 ms). */
         if (gotCmd) {
             switch (cmd) {
             case CMD_ESTOP:
@@ -34,15 +38,15 @@ void ModeTask(void *arg)
                 next = MODE_IDLE;
                 break;
             case CMD_MODE_IDLE:
-                xEventGroupClearBits(egSystem, EVT_ESTOP);
+                xEventGroupClearBits(egSystem, EVT_ESTOP | EVT_OBSTACLE);
                 next = MODE_IDLE;
                 break;
             case CMD_MODE_LINE:
-                xEventGroupClearBits(egSystem, EVT_ESTOP);
+                xEventGroupClearBits(egSystem, EVT_ESTOP | EVT_OBSTACLE);
                 next = MODE_LINE;
                 break;
             case CMD_MODE_FOLLOW:
-                xEventGroupClearBits(egSystem, EVT_ESTOP);
+                xEventGroupClearBits(egSystem, EVT_ESTOP | EVT_OBSTACLE);
                 next = MODE_FOLLOW;
                 break;
             }
