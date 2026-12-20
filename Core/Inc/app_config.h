@@ -46,7 +46,7 @@
 #define RANGE_STALE_MS        150   /* qRange: hơn 2 chu kỳ sonar (60 ms)   */
 
 /* ----- Tham số mặc định (khớp control_init của Mảng 2) ----- */
-#define DEF_KP_LINE          50.0f   /* chỉnh trên sàn với VB 80: 90 bẻ lái quá gắt trên đường thẳng */
+#define DEF_KP_LINE          70.0f   /* chỉnh trên sàn với VB 80: 50 vào cua không kịp, 90 lắc trên đường thẳng */
 #define DEF_KD_LINE           3.5f
 #define DEF_KP_SPD            7.5f
 #define DEF_KI_SPD            1.2f
@@ -61,11 +61,11 @@
 /* Đo khi kê bánh (encoder còn tốt): PWM 150/250/350/500 -> 96/161/199/352 rpm,
  * khớp rpm ≈ 0,715 x (PWM - 30) -> FFG ≈ 1,4. FFM lấy 60 (dư cho tải trên sàn). */
 #define DEF_FF_GAIN           1.4f   /* PWM cho mỗi rpm mong muốn              */
-/* PWM nền riêng mỗi bánh. Trên sàn bánh trái (kênh A) bắt đầu quay từ khoảng
- * 130; bánh phải (kênh B, TB6612 hư một phần) cần cao hơn hẳn: hai bánh cùng
- * 228 xe lệch phải, 318/477 xe lệch trái -> bánh phải cần khoảng +100 PWM. */
-#define DEF_FF_MIN_L        130.0f   /* PWM nền bánh trái  */
-#define DEF_FF_MIN_R        200.0f   /* PWM nền bánh phải (230 bù quá tay khi chạy trên sàn) */
+/* PWM nền riêng mỗi bánh. Bánh phải (kênh B, TB6612 hư một phần) cần cao hơn
+ * bánh trái khoảng 70. Nền thấp (130/200) thì vào cua bánh ngoài không đủ lực
+ * kéo cả xe xoay và dừng hẳn; 200/270 vào cua được (chạy thử trên sàn). */
+#define DEF_FF_MIN_L        200.0f   /* PWM nền bánh trái  */
+#define DEF_FF_MIN_R        270.0f   /* PWM nền bánh phải  */
 #define DEF_TRIM_L            1.00f  /* hệ số bù bánh trái: tăng nếu xe lệch sang trái */
 #define DEF_TRIM_R            1.00f  /* hệ số bù bánh phải: tăng nếu xe lệch sang phải */
 
