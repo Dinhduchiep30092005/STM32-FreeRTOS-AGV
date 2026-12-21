@@ -14,7 +14,6 @@ StreamBufferHandle_t sbUartRx;
 Params_t             gParams;
 volatile int16_t     gManualL, gManualR;
 volatile bool        gManualSpeed;
-volatile uint32_t    gEncRejected[2];   /* số cạnh encoder bị bộ lọc dội loại (lệnh ENC) */
 volatile uint32_t    gEchoRise, gEchoFall;   /* số cạnh lên/xuống của Echo (lệnh SON) */
 volatile TickType_t  gManualUntil;
 
@@ -307,20 +306,8 @@ static void SonarTask(void *arg)
  * Toàn firmware chỉ có một HAL_GPIO_EXTI_Callback. */
 void HAL_GPIO_EXTI_Callback(uint16_t pin)
 {
-    /* Lọc dội encoder: FC-03 (LM393 không trễ) và nhiễu động cơ tạo hàng chục cạnh lên
-     * ở mép mỗi lỗ đĩa, làm rpm vọt lên hàng nghìn. Xung thật cách nhau >= 12 ms
-     * (20 lỗ, tối đa khoảng 250 rpm), nên bỏ mọi cạnh đến sớm hơn ENC_DEBOUNCE_MS. */
-    if (pin == AGV_ENCODER_L_PIN || pin == AGV_ENCODER_R_PIN) {
-        static uint32_t lastL, lastR;
-        uint32_t *last = (pin == AGV_ENCODER_L_PIN) ? &lastL : &lastR;
-        uint32_t  now  = HAL_GetTick();
-        if (now - *last < ENC_DEBOUNCE_MS) {
-            gEncRejected[(pin == AGV_ENCODER_L_PIN) ? 0 : 1]++;
-            return;
-        }
-        *last = now;
-    }
-
+    /* Encoder (PB6, PB7) ngắt ở cả hai cạnh; xung rung của FC-03 được lọc theo
+     * độ rộng mức cao trong agv_encoder.c (ENC_MIN_HIGH_US). */
     AGV_Sensors_OnEXTI(pin);                      /* Mảng 1: đếm xung, đo Echo */
 
     if (pin == AGV_ECHO_PIN) {

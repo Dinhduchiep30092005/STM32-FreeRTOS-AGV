@@ -27,14 +27,12 @@
 
 /* ----- Encoder ----- */
 #define ENC_CPWR             20.0f  /* count / vòng bánh: Mảng 1 hiệu chuẩn lại */
-#define ENC_DEBOUNCE_MS         3   /* bỏ cạnh encoder đến sớm hơn mức này (nhiễu dội) */
 /* Đo tốc độ theo chu kỳ giữa hai xung (TIM2 1 µs), thay cho đếm xung trong 100 ms
  * (chỉ phân giải 30 rpm). */
 #define ENC_PERIOD_AVG          2   /* trung bình số chu kỳ gần nhất (khe đĩa không đều) */
 #define ENC_STALL_MS          400   /* quá mức này không có xung -> rpm = 0 (dưới ~7,5 rpm) */
-#define ENC_WARMUP_PERIODS      2   /* sau khi bánh đứng yên: bỏ 2 chu kỳ đầu (có thể chứa xung giả) */
-#define ENC_MIN_GAP_FRAC     0.6f   /* cạnh đến sớm hơn mức này x chu kỳ trước -> xung giả, bỏ
-                                       (FC-03 trái sinh thêm cạnh ở 1/3 chu kỳ, rpm gấp đôi) */
+#define ENC_MIN_HIGH_US      1000U  /* cạnh lên chỉ được tính khi mức cao sau nó dài hơn mức này:
+                                       loại xung rung của FC-03 (xung thật >= 3 ms dưới 300 rpm) */
 
 /* ----- Siêu âm và servo ----- */
 #define OBSTACLE_CM_LINE     15.0f
@@ -49,8 +47,8 @@
 #define STOP_RESUME_MS       1000
 #define LINE_LOST_IDLE_MS    4000 /* mất line lâu hơn mức này -> IDLE (2 s chưa đủ để xoay về line) */
 #define LINE_SEARCH_FLIP_MS  1500 /* tìm line một phía quá mức này thì đổi sang phía kia */
-#define LINE_SEARCH_V       100.0f /* rpm bánh ngoài khi xoay tìm line (PWM ~340), lệnh SV;
-                                      60 quá chậm (xe trôi xa), 140 xoay lố qua line (đi ziczac) */
+#define LINE_SEARCH_V        70.0f /* rpm thật bánh ngoài khi xoay tìm line, lệnh SV. Các số cũ
+                                      (60 quá chậm, 140 xoay lố) đo khi encoder trái đếm gấp đôi */
 #define LINE_ALL_BLACK_STOP_MS 500 /* cả 5 mắt đen lâu hơn mức này khi bám line -> về IDLE */
 #define LINE_LOST_HOLD_MS     200 /* line vừa mất: giữ hướng rẽ cũ trong khoảng này rồi mới tìm line */
 #define LINE_INNER_MIN_FRAC  0.25f /* bánh trong giữ >= 25% tốc độ tiến; chỉ khi chỉ còn S1/S5 (err = ±2) mới được dừng */
@@ -71,7 +69,8 @@
 #define DEF_KI_SPD            8.0f
 #define SPD_I_MAX           400.0f   /* giới hạn khâu I (đơn vị PWM), hai chiều */
 #define DEF_KP_DIST           8.0f
-#define DEF_VBASE            60.0f   /* tốc độ đường thẳng; vào cua tự giảm (LINE_CURVE_SLOW_FRAC) */
+#define DEF_VBASE            50.0f   /* rpm thật (chạy kín); vào cua tự giảm (LINE_CURVE_SLOW_FRAC).
+                                        Người dùng muốn chạy chậm cho chắc (22/12) */
 
 /* ----- Chạy hở: không dùng encoder để giữ tốc độ -----
  * 1: PWM = (FF_MIN_x + FF_GAIN * rpm_mong_muốn) * TRIM_x, bỏ qua vòng PI tốc độ.

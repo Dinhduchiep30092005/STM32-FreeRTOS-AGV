@@ -127,16 +127,17 @@ static void handle_line(char *line)
         }
     }
     else if (strcmp(line, "ENC") == 0) {
-        /* Chẩn đoán encoder: số xung, số cạnh bị lọc dội (< ENC_DEBOUNCE_MS), số cạnh
-         * bị loại vì đến quá sớm so với chu kỳ trước, 8 khoảng cách gần nhất (x100 µs) */
+        /* Chẩn đoán encoder: số xung, số xung rung bị loại (mức cao quá ngắn),
+         * 8 chu kỳ gần nhất và 4 độ rộng mức cao gần nhất (x100 µs) */
         for (uint8_t w = 0; w < 2; w++) {
-            uint32_t n, early, g[8];
-            AGV_Encoder_GetDebug(w, &n, &early, g);
-            snprintf(out, sizeof out, "ENC %c n=%lu rej=%lu early=%lu g=%lu %lu %lu %lu %lu %lu %lu %lu\r\n",
-                     w ? 'R' : 'L', (unsigned long)n, (unsigned long)gEncRejected[w],
-                     (unsigned long)early,
+            uint32_t n, nshort, g[8], wd[4];
+            AGV_Encoder_GetDebug(w, &n, &nshort, g, wd);
+            snprintf(out, sizeof out,
+                     "ENC %c n=%lu short=%lu g=%lu %lu %lu %lu %lu %lu %lu %lu w=%lu %lu %lu %lu\r\n",
+                     w ? 'R' : 'L', (unsigned long)n, (unsigned long)nshort,
                      g[0] / 100, g[1] / 100, g[2] / 100, g[3] / 100,
-                     g[4] / 100, g[5] / 100, g[6] / 100, g[7] / 100);
+                     g[4] / 100, g[5] / 100, g[6] / 100, g[7] / 100,
+                     wd[0] / 100, wd[1] / 100, wd[2] / 100, wd[3] / 100);
             comm_send(out);
         }
     }
