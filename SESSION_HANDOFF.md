@@ -1,4 +1,4 @@
-# Bàn giao phiên làm việc: xe AGV dò line (cập nhật 21/12/2026)
+# Bàn giao phiên làm việc: xe AGV dò line (cập nhật 21/12/2026, lần 2)
 
 File này ghi lại trạng thái xe sau buổi chạy thử dài ngày 20–21/12/2026, để phiên sau làm tiếp mà không phải dò lại từ đầu. Đọc hết mục 1 và 6 trước khi làm gì.
 
@@ -8,6 +8,15 @@ File này ghi lại trạng thái xe sau buổi chạy thử dài ngày 20–21/
 - **Xe dò line được:** đoạn thẳng bám êm, đoạn cong thoải đi được, tới góc gần vuông thì rẽ đúng chiều nhưng xoay chậm.
 - **Lượt chạy cuối cùng bị dừng vì pin yếu:** bánh quay chậm dần, rồi trên sàn không quay nổi ở PWM 284, Bluetooth mất kết nối mỗi khi động cơ khởi động (sụt áp). Kê lên thì `MT 400 400` vẫn quay được cả hai bánh. **Việc đầu tiên khi làm tiếp: sạc đầy pin.**
 - **Đề xuất đang chờ người dùng đồng ý:** nới `LINE_SPIN_STOP_MS` từ 1500 lên 3000 ms, vì ở góc vuông xe (pin yếu) xoay chưa xong đã bị cơ chế chống xoay dừng.
+- **Cập nhật mới nhất:** người dùng đã **mua FC-03 mới**, lắp vào bánh phải, và **nối lại đúng bên: bánh trái → PB6, bánh phải → PB7**. Pin đã sạc. Thử `MT` khi kê bánh (không cần nạp lại, firmware vẫn `9f6a623`):
+
+  | PWM | rpmL (PB6, trái) | rpmR (PB7, phải) |
+  |---|---|---|
+  | 300 | 276 | 276 |
+  | 500 | 486 | 524 |
+
+  Hai encoder đều đếm đúng, đúng cột. rpm vẫn nhảy bậc 30 (đếm xung trong 100 ms).
+- **Đề xuất đang chờ người dùng trả lời "ok":** chuyển sang **chạy kín** (xem mục 6, việc 1).
 
 ## 2. Phần cứng: những gì đã biết
 
@@ -18,7 +27,7 @@ File này ghi lại trạng thái xe sau buổi chạy thử dài ngày 20–21/
 | Bluetooth | Module BLE (bán dưới tên HC-05), địa chỉ `99:0B:4B:6C:F8:12`, UART 38400. Windows không tạo cổng COM, dùng `bleak`. Đã xoá HC-05 khỏi danh sách thiết bị Windows (nếu ghép nối, Windows giữ kết nối và module ngừng phát sóng) |
 | TB6612 | **Kênh B hỏng chiều BIN2** (BIN2 = HIGH thì bánh đứng). Đang lái kênh B bằng BIN1 (`MOTOR_R_INVERT 0`) và đã **đổi chỗ hai dây động cơ ở B01/B02**. Kênh A dùng `MOTOR_L_INVERT 1`. Thay TB6612 mới thì phải xem lại hai cờ này và dây B01/B02 |
 | Động cơ | Kênh A = bánh trái, kênh B = bánh phải (nhìn từ sau xe). Dây bánh trái từng đứt (đã hàn lại); dây chập chờn từng làm các lần chỉnh PWM nền bị sai |
-| Encoder FC-03 | Chỉ còn 1 con tốt, gắn ở **bánh trái** nhưng **nối vào PB7** (cột `rpmR` trong telemetry). Con ở bánh phải không đếm (mắt không nhận khe). PB6/PB7 đã có pull-up trong chip nên tháo FC-03 cũng không sao |
+| Encoder FC-03 | **Đủ 2 con, đã nối đúng: trái → PB6 (`rpmL`), phải → PB7 (`rpmR`)**, kiểm tra bằng `MT` ngày 21/12. Đĩa 20 khe (`ENC_CPWR 20`). PB6/PB7 có pull-up trong chip |
 | Cảm biến line 5 mắt | Không có biến trở. Mức logic: **LOW = thấy line** (`AGV_LINE_ACTIVE GPIO_PIN_RESET`, đúng). Mắt cách sàn nên khoảng 4–5 mm; quá cao thì báo đen sai, quá thấp thì line lọt khe giữa hai mắt. **Mắt S4 báo đen sai** (cả khi đứng yên trên sàn trống) → đang tắt S4 bằng `AGV_LINE_USE_MASK 0x1D`. Sửa/thay S4 xong thì đặt lại `0x1F` |
 | HC-SR04 | Chưa đo được (`cm = -1`), từng bị nóng. Nghi cắm ngược VCC/GND hoặc đã hỏng. Chưa sửa → **xe không dừng khi gặp vật cản** |
 | Bánh xoay sau | Nếu nằm ngang lúc xuất phát thì đẩy xe lệch. Trước mỗi lượt: đẩy tay xe về trước ~5 cm |
@@ -64,7 +73,7 @@ Tất cả nằm trên `main`. Hằng số chỉnh ở `Core/Inc/app_config.h` (
 
 Plotter: `python tools/telemetry_plot.py --ble` (ô lệnh gõ được mọi lệnh trên; Space = dừng; log CSV ở `tools/logs/`).
 
-Telemetry: `T,<tick>,<mode>,<bits>,<err×10>,<rpmL>,<rpmR>,<pwmL>,<pwmR>,<cm>`; `bits` bit 4 = S1 … bit 0 = S5; mode 0 IDLE, 1 LINE, 2 FOLLOW, 3 STOP. Encoder còn tốt nằm ở cột `rpmR` (bánh trái).
+Telemetry: `T,<tick>,<mode>,<bits>,<err×10>,<rpmL>,<rpmR>,<pwmL>,<pwmR>,<cm>`; `bits` bit 4 = S1 … bit 0 = S5; mode 0 IDLE, 1 LINE, 2 FOLLOW, 3 STOP. `rpmL` = bánh trái, `rpmR` = bánh phải.
 
 ## 5. Build và nạp
 
@@ -83,8 +92,12 @@ Python: `C:\Users\OS\AppData\Local\Programs\Python\Python313\python.exe` (chạy
 
 ## 6. Việc tiếp theo (theo thứ tự)
 
-1. **Sạc đầy pin**, rồi kê bánh lên chạy `MT 400 400` để chắc Bluetooth không mất khi động cơ khởi động.
-2. Hỏi người dùng có đồng ý **nới `LINE_SPIN_STOP_MS` lên 3000** không; nếu có thì sửa, nạp, chạy lại vòng line (pin đầy) và xem video.
+1. **Chuyển sang chạy kín** (đã đề xuất, chờ người dùng "ok"; cần nạp lại):
+   - Đo tốc độ theo **chu kỳ giữa hai xung** bằng TIM2 (đếm µs, đã dùng cho sonar) thay vì đếm xung trong 100 ms (`SensorTask` trong `app_rtos.c`, `AGV_Encoder_*` trong `agv_encoder.c`; trong code có sẵn ghi chú chỗ thay bằng `AGV_Encoder_GetRpmPeriod`). Cần xử lý bánh đứng yên (quá thời gian không có xung → rpm = 0).
+   - `CTRL_OPEN_LOOP 0`, giữ phần feedforward (FFM + FFG × rpm) làm điểm xuất phát cho PI để PI chỉ bù phần chênh (sửa `speed_to_pwm` trong `control.c`, hiện nhánh chạy kín chỉ gọi `pid_update`).
+   - Kê bánh chỉnh `KP2`/`KI2` (mặc định 7,5 / 1,2) bằng `MT`-kiểu hoặc `M1` khi kê, rồi mới chạy line trên sàn.
+   - Encoder một kênh không biết chiều quay: chỉ dùng cho tốc độ dương (xe không bao giờ cần lùi; kênh B cũng không lùi được).
+2. Hỏi người dùng có đồng ý **nới `LINE_SPIN_STOP_MS` lên 3000** không (có chạy kín thì xe xoay ở góc đều hơn, có thể không cần).
 3. **Sửa hoặc thay mắt S4** (kiểm tra mắt có cong/cao/bẩn không, hoặc dây S4 → PA3), rồi đặt lại `AGV_LINE_USE_MASK 0x1F`.
 4. **Bo tròn các góc gần vuông** của đường chạy (bán kính ~20 cm) nếu xe vẫn khó qua góc.
 5. **Sửa HC-SR04** (kiểm tra thứ tự VCC–Trig–Echo–GND, thay module nếu hỏng) để xe dừng khi gặp vật cản, rồi thử `M2`.
