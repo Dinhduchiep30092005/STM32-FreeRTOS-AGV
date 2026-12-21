@@ -28,6 +28,7 @@ File này ghi lại trạng thái xe sau buổi chạy thử dài ngày 20–21/
   - Còn lại: xe lắc qua lại quanh line (112/302 mẫu không mắt nào thấy line). Ở err ±1 bánh trong được đặt khoảng 9 rpm → PWM khoảng 115, trên sàn không đủ để lăn → xe xoay tại chỗ thay vì rẽ vòng cung. Lượt tới định thử `KP1 15`, `KD1 3`, `FFML/FFMR 130`.
   - Đã thêm: phanh khi PWM = 0 lúc đang chạy (`tb6612.c`), khởi động mềm khi chạy kín tăng dần tốc độ đặt, `LINE_SPIN_STOP_MS 3000` + lệnh `SPN`, mắt ảo cho mắt bị tắt (`LINE_DEAD_EYE_HOLD_MS 300`). Chống xoay mãi vẫn bị một mẫu err nhỏ hơn 2 làm đếm lại từ đầu (xem lượt 12–34 s ở `floor_010221`).
   - Đã kiểm tra: `MV 50 50` trên sàn đi thẳng theo line 50 cm, hai bánh khoảng 2,8 vòng mỗi bánh → phần cơ khí và encoder ổn khi đi thẳng.
+- **22/12 khuya: `8ae1838` đang trong chip.** Mặc định mới lấy từ lượt sàn tốt nhất (IMG_9766, đi gần trọn vòng): `KP1 15`, `KD1 3`, `KP2 0.5`, `KI2 2`, `FFML/FFMR 130`, `FFG 1.75`, `VB 50`, `SV 70`, `SPN 3000`. **S4 bật lại (`0x1F`) và đã kiểm tra**: kéo xe ngang qua line hai chiều, line đi qua đủ S5 → S1 rồi S1 → S5, S4 không còn đen kéo dài. Việc tiếp theo: chạy `M1` trên sàn với đủ 5 mắt, so số mẫu mất line với lượt KP1 15 (45/303).
 - **Đã viết xong chạy kín (người dùng đồng ý 21/12):** đo rpm theo chu kỳ giữa hai xung (TIM2 µs), `CTRL_OPEN_LOOP 0`, PI cộng thêm vào PWM tính trước, lệnh `MV l r` để chỉnh `KP2`/`KI2` khi kê bánh. Mặc định `KP2 1.5`, `KI2 8`. Xem mục 6, việc 1.
 
 ## 2. Phần cứng: những gì đã biết
