@@ -16,7 +16,8 @@
 /* Mắt dùng để dò line: bit 4 = S1 (trái) ... bit 0 = S5 (phải). 0x1F dùng cả 5.
  * 0x1D bỏ S4: mắt S4 trên module báo đen sai (xe lượn tròn trên sàn trống).
  * Sửa/thay xong S4 thì đặt lại 0x1F. Mắt bị tắt luôn hiện ○ trong telemetry. */
-#define AGV_LINE_USE_MASK  0x1FU   /* 22/12 tối: bật lại S4 sau khi hạ thanh cảm biến sát sàn (S4, S5
+#define AGV_LINE_USE_MASK  0x1DU   /* BẢN DỰ PHÒNG: tắt S4, mắt ảo thay. Cấu hình của lượt chạy tốt
+                                       IMG_9766 (22/12). Bản chính trên main: 0x1F. (S4, S5
                                        báo đen sai vì đặt quá cao). Nếu S4 còn lỗi: 0x1D, mắt ảo tự bật */
 /* Line hẹp nằm dưới mắt bị tắt: báo vị trí mắt đó (mắt ảo) tối đa chừng này ms
  * trước khi coi là mất line (agv_line.c) */
