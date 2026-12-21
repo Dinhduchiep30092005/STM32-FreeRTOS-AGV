@@ -18,6 +18,7 @@ typedef struct {
     bool     started;             /* đã có ít nhất một cạnh */
     uint32_t last_gap;            /* chu kỳ được nhận gần nhất, µs (0: chưa có) */
     uint32_t rej_gap;             /* cạnh bị loại gần nhất cách cạnh được nhận bao xa, µs (0: không có) */
+    uint8_t  warm;                /* số chu kỳ còn phải bỏ sau khi bánh đứng yên */
 } EncPeriod_t;
 static volatile EncPeriod_t per[2];
 /* Chẩn đoán (lệnh ENC): 8 khoảng cách thô gần nhất giữa hai cạnh được nhận, µs */
@@ -36,6 +37,7 @@ void AGV_Encoder_Init(float counts_per_wheel_rev)
     per[0].started = per[1].started = false;
     per[0].last_gap = per[1].last_gap = 0;
     per[0].rej_gap = per[1].rej_gap = 0;
+    per[0].warm = per[1].warm = ENC_WARMUP_PERIODS;
     if (!primask) __enable_irq();
     prev_l=0; prev_r=0; prev_ms=HAL_GetTick();
 }
@@ -55,6 +57,9 @@ static uint32_t gap_us(const volatile EncPeriod_t *e, uint16_t cnt, uint32_t ms)
 static void push_period(volatile EncPeriod_t *e, uint8_t w, uint32_t g)
 {
     e->last_gap = g;
+    /* Vừa quay lại sau khi đứng yên: bộ lọc chưa có chu kỳ để so nên có thể đã
+     * nhận xung giả (1/3 khe) -> chỉ dùng làm mốc, không đưa vào tính rpm */
+    if (e->warm > 0U) { e->warm--; return; }
     e->period_us[e->idx] = g;
     e->idx = (uint8_t)((e->idx + 1U) % ENC_PERIOD_AVG);
     if (e->n < ENC_PERIOD_AVG) e->n++;
@@ -84,6 +89,7 @@ static uint8_t period_edge(volatile EncPeriod_t *e, uint8_t w)
             e->n = 0;
             e->idx = 0;
             e->last_gap = 0;
+            e->warm = ENC_WARMUP_PERIODS;
             dbg_gap[w][dbg_idx[w]] = 999999U;
             dbg_idx[w] = (uint8_t)((dbg_idx[w] + 1U) % 8U);
         } else {

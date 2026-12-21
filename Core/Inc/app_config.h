@@ -32,6 +32,7 @@
  * (chỉ phân giải 30 rpm). */
 #define ENC_PERIOD_AVG          2   /* trung bình số chu kỳ gần nhất (khe đĩa không đều) */
 #define ENC_STALL_MS          400   /* quá mức này không có xung -> rpm = 0 (dưới ~7,5 rpm) */
+#define ENC_WARMUP_PERIODS      2   /* sau khi bánh đứng yên: bỏ 2 chu kỳ đầu (có thể chứa xung giả) */
 #define ENC_MIN_GAP_FRAC     0.6f   /* cạnh đến sớm hơn mức này x chu kỳ trước -> xung giả, bỏ
                                        (FC-03 trái sinh thêm cạnh ở 1/3 chu kỳ, rpm gấp đôi) */
 
@@ -80,13 +81,16 @@
 #define CTRL_OPEN_LOOP          0
 /* Đo khi kê bánh (encoder còn tốt): PWM 150/250/350/500 -> 96/161/199/352 rpm,
  * khớp rpm ≈ 0,715 x (PWM - 30) -> FFG ≈ 1,4. FFM lấy 60 (dư cho tải trên sàn). */
-#define DEF_FF_GAIN           1.4f   /* PWM cho mỗi rpm mong muốn              */
+/* 22/12/2026, kê bánh, encoder đã lọc xung giả: MV 60/120/200 cần PWM 150/265/395
+ * -> PWM ≈ 45 + 1,75 x rpm. FFM để 100 (dư cho tải trên sàn, PI bù phần còn lại).
+ * Số cũ (FFG 1,4, FFM 200) tính theo rpm đo gấp đôi do encoder trái đếm xung giả. */
+#define DEF_FF_GAIN           1.75f  /* PWM cho mỗi rpm mong muốn              */
 /* PWM nền riêng mỗi bánh. Nền thấp (130) thì vào cua bánh ngoài không đủ lực
  * kéo cả xe xoay. Trước đây bánh phải để cao hơn 70 vì tưởng kênh B yếu; thực ra
  * dây động cơ trái bị chập chờn rồi đứt. Sau khi hàn lại, MT 300/450/600 cho hai
  * bánh quay gần bằng nhau -> hai nền bằng nhau. */
-#define DEF_FF_MIN_L        200.0f   /* PWM nền bánh trái  */
-#define DEF_FF_MIN_R        200.0f   /* PWM nền bánh phải  */
+#define DEF_FF_MIN_L        100.0f   /* PWM nền bánh trái  */
+#define DEF_FF_MIN_R        100.0f   /* PWM nền bánh phải  */
 #define DEF_TRIM_L            1.00f  /* hệ số bù bánh trái: tăng nếu xe lệch sang trái */
 #define DEF_TRIM_R            1.00f  /* hệ số bù bánh phải: tăng nếu xe lệch sang phải */
 
