@@ -14,6 +14,7 @@ StreamBufferHandle_t sbUartRx;
 Params_t             gParams;
 volatile int16_t     gManualL, gManualR;
 volatile bool        gManualSpeed;
+volatile uint32_t    gEncRejected[2];   /* số cạnh encoder bị bộ lọc dội loại (lệnh ENC) */
 volatile TickType_t  gManualUntil;
 
 static uint8_t uartRxByte;
@@ -312,7 +313,10 @@ void HAL_GPIO_EXTI_Callback(uint16_t pin)
         static uint32_t lastL, lastR;
         uint32_t *last = (pin == AGV_ENCODER_L_PIN) ? &lastL : &lastR;
         uint32_t  now  = HAL_GetTick();
-        if (now - *last < ENC_DEBOUNCE_MS) return;
+        if (now - *last < ENC_DEBOUNCE_MS) {
+            gEncRejected[(pin == AGV_ENCODER_L_PIN) ? 0 : 1]++;
+            return;
+        }
         *last = now;
     }
 

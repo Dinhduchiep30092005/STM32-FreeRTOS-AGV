@@ -18,6 +18,9 @@ typedef struct {
     bool     started;             /* đã có ít nhất một cạnh */
 } EncPeriod_t;
 static volatile EncPeriod_t per[2];
+/* Chẩn đoán (lệnh ENC): 8 khoảng cách thô gần nhất giữa hai cạnh được nhận, µs */
+static volatile uint32_t dbg_gap[2][8];
+static volatile uint8_t  dbg_idx[2];
 static TIM_HandleTypeDef *us_tim = NULL;
 
 void AGV_Encoder_Init(float counts_per_wheel_rev)
@@ -41,6 +44,14 @@ static void period_edge(volatile EncPeriod_t *e)
     uint32_t ms  = HAL_GetTick();
     if (e->started) {
         uint32_t d_ms = ms - e->last_ms;
+        {
+            uint8_t w = (e == &per[0]) ? 0U : 1U;
+            uint32_t d16 = (uint16_t)(cnt - e->last_cnt);
+            int32_t  k   = ((int32_t)(d_ms * 1000U) - (int32_t)d16 + 32768) / 65536;
+            if (k < 0) k = 0;
+            dbg_gap[w][dbg_idx[w]] = (d_ms >= ENC_STALL_MS) ? 999999U : d16 + 65536U * (uint32_t)k;
+            dbg_idx[w] = (uint8_t)((dbg_idx[w] + 1U) % 8U);
+        }
         if (d_ms >= ENC_STALL_MS) {
             /* Bánh vừa quay lại sau khi đứng: chu kỳ này không phản ánh tốc độ */
             e->n = 0;
@@ -98,6 +109,15 @@ float AGV_Encoder_GetRpmPeriod(uint8_t wheel)
         if (rpm_max < rpm) rpm = rpm_max;
     }
     return rpm;
+}
+
+void AGV_Encoder_GetDebug(uint8_t wheel, uint32_t *count, uint32_t gaps[8])
+{
+    uint32_t primask = __get_PRIMASK(); __disable_irq();
+    *count = (wheel == 0U) ? encoder_l : encoder_r;
+    uint8_t i0 = dbg_idx[wheel & 1U];
+    for (uint8_t i = 0; i < 8U; i++) gaps[i] = dbg_gap[wheel & 1U][(i0 + i) % 8U];  /* cũ -> mới */
+    if (!primask) __enable_irq();
 }
 
 AGV_EncoderSample AGV_Encoder_Sample(void)

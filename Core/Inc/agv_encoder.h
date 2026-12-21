@@ -18,4 +18,6 @@ AGV_EncoderSample AGV_Encoder_Sample(void);
 void  AGV_Encoder_UseTimer(TIM_HandleTypeDef *htim_us);
 /* wheel 0 = trái (PB6), 1 = phải (PB7). Trả rpm >= 0; 0 khi quá ENC_STALL_MS không có xung. */
 float AGV_Encoder_GetRpmPeriod(uint8_t wheel);
+/* Chẩn đoán: tổng số xung và 8 khoảng cách thô gần nhất (µs, cũ -> mới) */
+void  AGV_Encoder_GetDebug(uint8_t wheel, uint32_t *count, uint32_t gaps[8]);
 #endif

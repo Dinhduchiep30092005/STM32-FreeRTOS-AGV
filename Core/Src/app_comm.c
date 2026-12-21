@@ -126,6 +126,18 @@ static void handle_line(char *line)
             comm_send(out);
         }
     }
+    else if (strcmp(line, "ENC") == 0) {
+        /* Chẩn đoán encoder: số xung, số cạnh bị lọc dội, 8 khoảng cách gần nhất (x100 µs) */
+        for (uint8_t w = 0; w < 2; w++) {
+            uint32_t n, g[8];
+            AGV_Encoder_GetDebug(w, &n, g);
+            snprintf(out, sizeof out, "ENC %c n=%lu rej=%lu g=%lu %lu %lu %lu %lu %lu %lu %lu\r\n",
+                     w ? 'R' : 'L', (unsigned long)n, (unsigned long)gEncRejected[w],
+                     g[0] / 100, g[1] / 100, g[2] / 100, g[3] / 100,
+                     g[4] / 100, g[5] / 100, g[6] / 100, g[7] / 100);
+            comm_send(out);
+        }
+    }
     else if (strcmp(line, "T1") == 0) { telemetryOn = true;  comm_send("OK T1\r\n"); }
     else if (strcmp(line, "T0") == 0) { telemetryOn = false; comm_send("OK T0\r\n"); }
     else if (strcmp(line, "GET") == 0) {
