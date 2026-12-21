@@ -142,6 +142,17 @@ static void handle_line(char *line)
             comm_send(out);
         }
     }
+    else if (strcmp(line, "RAW") == 0) {
+        /* Mức thô 5 chân line PA0 (S1) .. PA4 (S5), kể cả mắt bị tắt trong
+         * AGV_LINE_USE_MASK: 1 = đen (mức thấp), 0 = trắng */
+        const uint16_t pins[5] = { AGV_LINE_0, AGV_LINE_1, AGV_LINE_2, AGV_LINE_3, AGV_LINE_4 };
+        char b[6];
+        for (int i = 0; i < 5; i++)
+            b[i] = (HAL_GPIO_ReadPin(AGV_LINE_PORT, pins[i]) == AGV_LINE_ACTIVE) ? '1' : '0';
+        b[5] = '\0';
+        snprintf(out, sizeof out, "RAW %s (S1..S5)\r\n", b);
+        comm_send(out);
+    }
     else if (strcmp(line, "SON") == 0) {
         /* Chẩn đoán HC-SR04: mức chân Echo lúc này, số cạnh lên/xuống đã thấy,
          * trạng thái và độ rộng xung của lần đo gần nhất (0 IDLE, 1 chờ lên,
