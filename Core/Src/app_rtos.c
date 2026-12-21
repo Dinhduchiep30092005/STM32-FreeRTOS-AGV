@@ -15,6 +15,7 @@ Params_t             gParams;
 volatile int16_t     gManualL, gManualR;
 volatile bool        gManualSpeed;
 volatile uint32_t    gEncRejected[2];   /* số cạnh encoder bị bộ lọc dội loại (lệnh ENC) */
+volatile uint32_t    gEchoRise, gEchoFall;   /* số cạnh lên/xuống của Echo (lệnh SON) */
 volatile TickType_t  gManualUntil;
 
 static uint8_t uartRxByte;
@@ -322,9 +323,13 @@ void HAL_GPIO_EXTI_Callback(uint16_t pin)
 
     AGV_Sensors_OnEXTI(pin);                      /* Mảng 1: đếm xung, đo Echo */
 
-    if (pin == AGV_ECHO_PIN &&
-        HAL_GPIO_ReadPin(AGV_ECHO_PORT, AGV_ECHO_PIN) == GPIO_PIN_SET) {
-        echoRose = true;                          /* cảm biến có phản hồi */
+    if (pin == AGV_ECHO_PIN) {
+        if (HAL_GPIO_ReadPin(AGV_ECHO_PORT, AGV_ECHO_PIN) == GPIO_PIN_SET) {
+            echoRose = true;                      /* cảm biến có phản hồi */
+            gEchoRise++;
+        } else {
+            gEchoFall++;
+        }
     }
 
     if (pin == AGV_ECHO_PIN && semEcho != NULL &&

@@ -138,6 +138,18 @@ static void handle_line(char *line)
             comm_send(out);
         }
     }
+    else if (strcmp(line, "SON") == 0) {
+        /* Chẩn đoán HC-SR04: mức chân Echo lúc này, số cạnh lên/xuống đã thấy,
+         * trạng thái và độ rộng xung của lần đo gần nhất (0 IDLE, 1 chờ lên,
+         * 2 chờ xuống, 3 xong, 4 quá hạn) */
+        RangeData_t r;
+        xQueuePeek(qRange, &r, 0);
+        snprintf(out, sizeof out, "SON lvl=%d rise=%lu fall=%lu st=%d us=%u\r\n",
+                 (int)HAL_GPIO_ReadPin(AGV_ECHO_PORT, AGV_ECHO_PIN),
+                 (unsigned long)gEchoRise, (unsigned long)gEchoFall,
+                 (int)r.sonar.state, (unsigned)r.sonar.echo_us);
+        comm_send(out);
+    }
     else if (strcmp(line, "T1") == 0) { telemetryOn = true;  comm_send("OK T1\r\n"); }
     else if (strcmp(line, "T0") == 0) { telemetryOn = false; comm_send("OK T0\r\n"); }
     else if (strcmp(line, "GET") == 0) {
