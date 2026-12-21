@@ -53,7 +53,9 @@
 #define LINE_LOST_HOLD_MS     200 /* line vừa mất: giữ hướng rẽ cũ trong khoảng này rồi mới tìm line */
 #define LINE_INNER_MIN_FRAC  0.25f /* bánh trong giữ >= 25% tốc độ tiến; chỉ khi chỉ còn S1/S5 (err = ±2) mới được dừng */
 #define LINE_CURVE_SLOW_FRAC 0.6f  /* giảm tốc khi vào cua: lệch 2 mắt còn 40% tốc độ tiến (0.7 ôm cua quá đà) */
-#define LINE_SPIN_STOP_MS    1500 /* chỉ còn S1/S5 (bánh trong đứng) liên tục lâu hơn mức này -> dừng xe */
+#define LINE_SPIN_STOP_MS    3000 /* chỉ còn S1/S5 (bánh trong đứng) liên tục lâu hơn mức này -> dừng xe
+                                     (lệnh SPN). 1500 dừng xe khi đang xoay đúng chiều về line ở góc
+                                     gấp khúc (22/12, line nằm chéo dưới gầm, S1 và S5 cùng đen) */
 #define MANUAL_TEST_MS       3000 /* lệnh MT <trái> <phải> (PWM) và MV <trái> <phải> (rpm, chạy kín): tự dừng sau mức này */
 #define SOFT_START_MS         300 /* vào LINE/FOLLOW: PWM tăng dần từ 0 trong khoảng này (bánh xoay kịp quay thẳng) */
 #define SENSOR_STALE_MS        50   /* dữ liệu cũ hơn mức này -> dừng xe */

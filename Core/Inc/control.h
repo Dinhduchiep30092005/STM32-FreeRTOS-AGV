@@ -26,6 +26,9 @@ bool control_line_stuck(void);
 // Tốc độ bánh ngoài (rpm) khi xoay tìm line, chỉ ControlTask được gọi
 void control_set_search(float v);
 
+// Thời gian xoay tại chỗ tối đa (ms) trước khi dừng xe (lệnh SPN), chỉ ControlTask được gọi
+void control_set_spin_stop(float ms);
+
 void control_line_step(float err, bool valid, float rpmL, float rpmR,
                        float dt, int16_t *pwmL, int16_t *pwmR);
 

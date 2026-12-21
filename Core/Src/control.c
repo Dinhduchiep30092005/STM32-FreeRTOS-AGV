@@ -12,6 +12,7 @@ static PID_t pid_speed_R;
 
 static float last_valid_err = 0.0f;
 static float search_v = LINE_SEARCH_V;  // rpm bánh ngoài khi xoay tìm line (lệnh SV)
+static float spin_stop_ms = (float)LINE_SPIN_STOP_MS;  // lệnh SPN
 static float lost_s = 0.0f;           // thời gian mất line liên tục (s)
 static float sat_s  = 0.0f;           // thời gian rẽ hết mức liên tục (s)
 static bool  line_stuck = false;
@@ -73,6 +74,8 @@ void control_reset_all(void) {
 bool control_line_stuck(void) { return line_stuck; }
 
 void control_set_search(float v) { search_v = v; }
+
+void control_set_spin_stop(float ms) { spin_stop_ms = ms; }
 
 // Chỉ ControlTask được gọi. Không reset tích phân để xe không giật khi đổi hệ số.
 void control_set_gains(float kp_line, float kd_line,
@@ -157,7 +160,7 @@ void control_line_step(float err, bool valid, float rpmL, float rpmR,
         // vẫn quay nên xe đang ôm cua dài, không được tính là xoay.
         if (err >= 2.0f || err <= -2.0f) {
             sat_s += dt;
-            if (sat_s * 1000.0f >= (float)LINE_SPIN_STOP_MS) line_stuck = true;
+            if (sat_s * 1000.0f >= spin_stop_ms) line_stuck = true;
         } else {
             sat_s = 0.0f;
         }

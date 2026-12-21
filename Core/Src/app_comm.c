@@ -57,6 +57,7 @@ static bool set_param(const char *name, float v)
         { "TRL", &gParams.trimL,  0.5f, 3.0f }, /* chạy hở: bù bánh trái   */
         { "TRR", &gParams.trimR,  0.5f, 3.0f }, /* chạy hở: bù bánh phải   */
         { "SV",  &gParams.searchV, 0, 250 },    /* rpm xoay tìm line       */
+        { "SPN", &gParams.spinStopMs, 300, 20000 }, /* ms xoay tại chỗ tối đa */
     };
     for (size_t i = 0; i < sizeof tbl / sizeof tbl[0]; i++) {
         if (strcmp(name, tbl[i].name) == 0) {
@@ -168,6 +169,8 @@ static void handle_line(char *line)
                  CTRL_OPEN_LOOP, (int)(p.ffGain * 100),
                  (int)(p.ffMinL * 100), (int)(p.ffMinR * 100),
                  (int)(p.trimL * 100), (int)(p.trimR * 100), (int)(p.searchV * 100));
+        comm_send(out);
+        snprintf(out, sizeof out, "P SPN=%d (ms)\r\n", (int)p.spinStopMs);
         comm_send(out);
     }
     else if (strcmp(line, "STK") == 0) {
