@@ -81,7 +81,7 @@ static void send_mode_cmd(ModeCmd_t c, const char *okMsg)
 
 static void handle_line(char *line)
 {
-    char out[96];
+    char out[128];
 
     if      (strcmp(line, "M0") == 0) send_mode_cmd(CMD_MODE_IDLE,   "OK M0\r\n");
     else if (strcmp(line, "M1") == 0) send_mode_cmd(CMD_MODE_LINE,   "OK M1\r\n");
@@ -127,12 +127,14 @@ static void handle_line(char *line)
         }
     }
     else if (strcmp(line, "ENC") == 0) {
-        /* Chẩn đoán encoder: số xung, số cạnh bị lọc dội, 8 khoảng cách gần nhất (x100 µs) */
+        /* Chẩn đoán encoder: số xung, số cạnh bị lọc dội (< ENC_DEBOUNCE_MS), số cạnh
+         * bị loại vì đến quá sớm so với chu kỳ trước, 8 khoảng cách gần nhất (x100 µs) */
         for (uint8_t w = 0; w < 2; w++) {
-            uint32_t n, g[8];
-            AGV_Encoder_GetDebug(w, &n, g);
-            snprintf(out, sizeof out, "ENC %c n=%lu rej=%lu g=%lu %lu %lu %lu %lu %lu %lu %lu\r\n",
+            uint32_t n, early, g[8];
+            AGV_Encoder_GetDebug(w, &n, &early, g);
+            snprintf(out, sizeof out, "ENC %c n=%lu rej=%lu early=%lu g=%lu %lu %lu %lu %lu %lu %lu %lu\r\n",
                      w ? 'R' : 'L', (unsigned long)n, (unsigned long)gEncRejected[w],
+                     (unsigned long)early,
                      g[0] / 100, g[1] / 100, g[2] / 100, g[3] / 100,
                      g[4] / 100, g[5] / 100, g[6] / 100, g[7] / 100);
             comm_send(out);

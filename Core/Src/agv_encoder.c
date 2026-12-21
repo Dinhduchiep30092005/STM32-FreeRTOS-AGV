@@ -16,11 +16,14 @@ typedef struct {
     uint16_t last_cnt;            /* TIM2 lúc cạnh trước */
     uint32_t last_ms;             /* HAL_GetTick lúc cạnh trước */
     bool     started;             /* đã có ít nhất một cạnh */
+    uint32_t last_gap;            /* chu kỳ được nhận gần nhất, µs (0: chưa có) */
+    uint32_t rej_gap;             /* cạnh bị loại gần nhất cách cạnh được nhận bao xa, µs (0: không có) */
 } EncPeriod_t;
 static volatile EncPeriod_t per[2];
 /* Chẩn đoán (lệnh ENC): 8 khoảng cách thô gần nhất giữa hai cạnh được nhận, µs */
 static volatile uint32_t dbg_gap[2][8];
 static volatile uint8_t  dbg_idx[2];
+static volatile uint32_t dbg_rej[2];      /* số cạnh bị loại vì đến quá sớm */
 static TIM_HandleTypeDef *us_tim = NULL;
 
 void AGV_Encoder_Init(float counts_per_wheel_rev)
@@ -31,49 +34,90 @@ void AGV_Encoder_Init(float counts_per_wheel_rev)
     per[0].n = per[1].n = 0;
     per[0].idx = per[1].idx = 0;
     per[0].started = per[1].started = false;
+    per[0].last_gap = per[1].last_gap = 0;
+    per[0].rej_gap = per[1].rej_gap = 0;
     if (!primask) __enable_irq();
     prev_l=0; prev_r=0; prev_ms=HAL_GetTick();
 }
 
 void AGV_Encoder_UseTimer(TIM_HandleTypeDef *htim_us) { us_tim = htim_us; }
 
-static void period_edge(volatile EncPeriod_t *e)
+/* Khoảng thời gian (µs) từ cạnh được nhận trước tới thời điểm (cnt, ms) */
+static uint32_t gap_us(const volatile EncPeriod_t *e, uint16_t cnt, uint32_t ms)
 {
-    if (us_tim == NULL) return;
+    uint32_t d_ms = ms - e->last_ms;
+    uint32_t d16  = (uint16_t)(cnt - e->last_cnt);
+    int32_t  k    = ((int32_t)(d_ms * 1000U) - (int32_t)d16 + 32768) / 65536;
+    if (k < 0) k = 0;
+    return d16 + 65536U * (uint32_t)k;
+}
+
+static void push_period(volatile EncPeriod_t *e, uint8_t w, uint32_t g)
+{
+    e->last_gap = g;
+    e->period_us[e->idx] = g;
+    e->idx = (uint8_t)((e->idx + 1U) % ENC_PERIOD_AVG);
+    if (e->n < ENC_PERIOD_AVG) e->n++;
+    dbg_gap[w][dbg_idx[w]] = g;
+    dbg_idx[w] = (uint8_t)((dbg_idx[w] + 1U) % 8U);
+}
+
+/* Trả số xung được tính cho cạnh này (0: xung giả, bị loại).
+ * FC-03 (LM393 không trễ) có thể sinh thêm một cạnh lên ở mép kia của khe đĩa:
+ * đo được ở bánh trái, khoảng cách xen kẽ 1/3 và 2/3 chu kỳ, làm rpm gấp đôi.
+ * Cạnh đến sớm hơn ENC_MIN_GAP_FRAC x chu kỳ trước bị loại.
+ * Gỡ kẹt: khi bánh tăng tốc mạnh, một xung thật có thể bị loại; từ đó mọi chu kỳ
+ * nhận được dài gấp đôi và xung thật tiếp theo lại bị loại (rpm kẹt ở một nửa).
+ * Xung giả nằm ở 1/3 khe, còn xung thật bị loại nằm giữa hai cạnh được nhận: nếu
+ * cạnh bị loại chia đôi khoảng cách (tỉ lệ hai nửa 0,75 … 1,33) thì nó là xung thật,
+ * tính hai chu kỳ bằng nửa khoảng cách. */
+static uint8_t period_edge(volatile EncPeriod_t *e, uint8_t w)
+{
+    if (us_tim == NULL) return 1U;
     uint16_t cnt = (uint16_t)__HAL_TIM_GET_COUNTER(us_tim);
     uint32_t ms  = HAL_GetTick();
     if (e->started) {
         uint32_t d_ms = ms - e->last_ms;
-        {
-            uint8_t w = (e == &per[0]) ? 0U : 1U;
-            uint32_t d16 = (uint16_t)(cnt - e->last_cnt);
-            int32_t  k   = ((int32_t)(d_ms * 1000U) - (int32_t)d16 + 32768) / 65536;
-            if (k < 0) k = 0;
-            dbg_gap[w][dbg_idx[w]] = (d_ms >= ENC_STALL_MS) ? 999999U : d16 + 65536U * (uint32_t)k;
-            dbg_idx[w] = (uint8_t)((dbg_idx[w] + 1U) % 8U);
-        }
+        uint8_t counts = 1U;
         if (d_ms >= ENC_STALL_MS) {
             /* Bánh vừa quay lại sau khi đứng: chu kỳ này không phản ánh tốc độ */
             e->n = 0;
             e->idx = 0;
+            e->last_gap = 0;
+            dbg_gap[w][dbg_idx[w]] = 999999U;
+            dbg_idx[w] = (uint8_t)((dbg_idx[w] + 1U) % 8U);
         } else {
-            uint32_t d16 = (uint16_t)(cnt - e->last_cnt);
-            int32_t  k   = ((int32_t)(d_ms * 1000U) - (int32_t)d16 + 32768) / 65536;
-            if (k < 0) k = 0;
-            e->period_us[e->idx] = d16 + 65536U * (uint32_t)k;
-            e->idx = (uint8_t)((e->idx + 1U) % ENC_PERIOD_AVG);
-            if (e->n < ENC_PERIOD_AVG) e->n++;
+            uint32_t g = gap_us(e, cnt, ms);
+            if (e->last_gap != 0U && (float)g < ENC_MIN_GAP_FRAC * (float)e->last_gap) {
+                dbg_rej[w]++;
+                e->rej_gap = g;
+                return 0U;                    /* không cập nhật mốc thời gian */
+            }
+            float r = (e->rej_gap != 0U) ? (float)(g - e->rej_gap) / (float)e->rej_gap : 0.0f;
+            if (r > 0.75f && r < 1.33f) {
+                push_period(e, w, g / 2U);    /* cạnh bị loại là xung thật */
+                push_period(e, w, g - g / 2U);
+                counts = 2U;
+            } else {
+                push_period(e, w, g);
+            }
         }
+        e->rej_gap  = 0;
+        e->last_cnt = cnt;
+        e->last_ms  = ms;
+        return counts;
     }
+    e->rej_gap  = 0;
     e->last_cnt = cnt;
     e->last_ms  = ms;
     e->started  = true;
+    return 1U;
 }
 
 void AGV_Encoder_OnEXTI(uint16_t pin)
 {
-    if (pin == AGV_ENCODER_L_PIN)      { encoder_l++; period_edge(&per[0]); }
-    else if (pin == AGV_ENCODER_R_PIN) { encoder_r++; period_edge(&per[1]); }
+    if (pin == AGV_ENCODER_L_PIN)      encoder_l += period_edge(&per[0], 0);
+    else if (pin == AGV_ENCODER_R_PIN) encoder_r += period_edge(&per[1], 1);
 }
 
 float AGV_Encoder_GetRpmPeriod(uint8_t wheel)
@@ -103,7 +147,7 @@ float AGV_Encoder_GetRpmPeriod(uint8_t wheel)
     uint32_t d16 = (uint16_t)(cnt - last_cnt);
     int32_t  k   = ((int32_t)(d_ms * 1000U) - (int32_t)d16 + 32768) / 65536;
     if (k < 0) k = 0;
-    uint32_t since_us = d16 + 65536U * (uint32_t)k;
+    uint32_t since_us = d16 + 65536U * (uint32_t)k;   /* như gap_us(), trên bản sao */
     if (since_us > 0U) {
         float rpm_max = 60.0e6f / (cpwr * (float)since_us);
         if (rpm_max < rpm) rpm = rpm_max;
@@ -111,10 +155,11 @@ float AGV_Encoder_GetRpmPeriod(uint8_t wheel)
     return rpm;
 }
 
-void AGV_Encoder_GetDebug(uint8_t wheel, uint32_t *count, uint32_t gaps[8])
+void AGV_Encoder_GetDebug(uint8_t wheel, uint32_t *count, uint32_t *early, uint32_t gaps[8])
 {
     uint32_t primask = __get_PRIMASK(); __disable_irq();
     *count = (wheel == 0U) ? encoder_l : encoder_r;
+    *early = dbg_rej[wheel & 1U];
     uint8_t i0 = dbg_idx[wheel & 1U];
     for (uint8_t i = 0; i < 8U; i++) gaps[i] = dbg_gap[wheel & 1U][(i0 + i) % 8U];  /* cũ -> mới */
     if (!primask) __enable_irq();

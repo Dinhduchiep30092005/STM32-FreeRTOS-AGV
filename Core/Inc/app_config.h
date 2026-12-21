@@ -32,6 +32,8 @@
  * (chỉ phân giải 30 rpm). */
 #define ENC_PERIOD_AVG          2   /* trung bình số chu kỳ gần nhất (khe đĩa không đều) */
 #define ENC_STALL_MS          400   /* quá mức này không có xung -> rpm = 0 (dưới ~7,5 rpm) */
+#define ENC_MIN_GAP_FRAC     0.6f   /* cạnh đến sớm hơn mức này x chu kỳ trước -> xung giả, bỏ
+                                       (FC-03 trái sinh thêm cạnh ở 1/3 chu kỳ, rpm gấp đôi) */
 
 /* ----- Siêu âm và servo ----- */
 #define OBSTACLE_CM_LINE     15.0f

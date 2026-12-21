@@ -16,7 +16,10 @@ File này ghi lại trạng thái xe sau buổi chạy thử dài ngày 20–21/
   | 500 | 486 | 524 |
 
   Hai encoder đều đếm đúng, đúng cột. rpm vẫn nhảy bậc 30 (đếm xung trong 100 ms).
-- **Đã viết xong chạy kín (người dùng đồng ý 21/12), CHƯA nạp vào chip:** đo rpm theo chu kỳ giữa hai xung (TIM2 µs), `CTRL_OPEN_LOOP 0`, PI cộng thêm vào PWM tính trước, lệnh `MV l r` để chỉnh `KP2`/`KI2` khi kê bánh. Mặc định `KP2 1.5`, `KI2 8`. Xem mục 6, việc 1.
+- **Nạp và cấp nguồn:** nạp bằng ST-LINK khi **tắt pin**; nạp xong **rút ST-LINK rồi mới bật pin** (ST-LINK không kéo nổi nguồn khi cắm đủ cảm biến). Khi chỉ có ST-LINK, module BLE và HC-SR04 (5 V từ LM2596) không có điện nên quét BLE không thấy xe.
+- **Encoder trái đếm gấp đôi (phát hiện 21/12 bằng lệnh `ENC`):** FC-03 trái sinh thêm một cạnh lên ở 1/3 mỗi khe (khoảng cách xen kẽ 9,5 / 19,5 ms khi bánh phải đều 28 ms). Mọi số rpm đo trước đây (276 rpm ở PWM 300, 500 rpm ở PWM 500, `FFG 1.4`) đều gấp đôi tốc độ thật; thật ra PWM 250 ≈ 105 rpm khi kê. Firmware loại cạnh đến sớm hơn `ENC_MIN_GAP_FRAC` (0,6) × chu kỳ trước, có bước gỡ kẹt ở một nửa tốc độ. Sau khi sửa, cần xem lại `VB`, `SV`, `FFG`, `FFM` (đang tính theo rpm gấp đôi).
+- **HC-SR04 (lệnh `SON`, 21/12):** mỗi lần phát Trig chỉ thấy một gai ngắn trên Echo (đếm cạnh xuống tăng 1, cạnh lên không tăng), không có xung Echo thật. Module chết hoặc Echo không lên đủ mức (kiểm tra 5 V tại chân module, mạch chia áp 1 kΩ nối Echo, 2 kΩ xuống GND). Dự án đo khoảng cách cũ (`Kỹ thuật đo lường/STM32 project`) nối Echo thẳng vào PA8, `GPIO_NOPULL`, nguồn 5 V.
+- **Đã viết xong chạy kín (người dùng đồng ý 21/12):** đo rpm theo chu kỳ giữa hai xung (TIM2 µs), `CTRL_OPEN_LOOP 0`, PI cộng thêm vào PWM tính trước, lệnh `MV l r` để chỉnh `KP2`/`KI2` khi kê bánh. Mặc định `KP2 1.5`, `KI2 8`. Xem mục 6, việc 1.
 
 ## 2. Phần cứng: những gì đã biết
 
@@ -44,6 +47,8 @@ Tất cả nằm trên `main`. Hằng số chỉnh ở `Core/Inc/app_config.h` (
 | Chạy kín / chạy hở | `CTRL_OPEN_LOOP 0` | Kín: PWM = (FFMx + FFG × rpm) × TRx + KP2 × e + I (I ≤ ±`SPD_I_MAX` 400 PWM, tính trong `speed_to_pwm`). Hở (1): bỏ phần PI |
 | rpm theo chu kỳ xung | `ENC_PERIOD_AVG 2`, `ENC_STALL_MS 400` | `AGV_Encoder_GetRpmPeriod()` trong `agv_encoder.c`: TIM2 16 bit + HAL_GetTick để biết số lần tràn; bánh chậm lại thì rpm giới hạn theo thời gian từ xung cuối |
 | Lệnh thử vòng tốc độ | `MV <rpm trái> <rpm phải>` | Chỉ khi IDLE, 0 … 400 rpm, tự dừng sau 3 s |
+| Lọc xung giả encoder | `ENC_MIN_GAP_FRAC 0.6` | Cạnh đến sớm hơn 0,6 × chu kỳ trước bị loại; cạnh bị loại nằm giữa hai cạnh nhận thì tính là xung thật (gỡ kẹt) |
+| Chẩn đoán | `ENC`, `SON` | `ENC`: số xung, số cạnh bị lọc dội / bị loại sớm, 8 khoảng cách gần nhất (×100 µs). `SON`: mức chân Echo, số cạnh lên/xuống, trạng thái lần đo cuối |
 | PWM nền riêng mỗi bánh | `DEF_FF_MIN_L/R` = 200/200 | Lệnh `FFML`, `FFMR` |
 | Đảo chiều động cơ | `MOTOR_L_INVERT 1`, `MOTOR_R_INVERT 0` | Xem mục 2 (TB6612) |
 | Xoá cờ vật cản khi M0/M1/M2 | `app_mode.c` | |
