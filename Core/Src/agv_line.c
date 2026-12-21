@@ -5,6 +5,11 @@ AGV_LineSample AGV_Line_Read(void)
     const int8_t weights[5] = {-2,-1,0,1,2};
     /* Vị trí line ở lần đọc trước. Chỉ SensorTask gọi hàm này nên biến static an toàn. */
     static float last_error = 0.0f;
+    /* Vị trí line hợp lệ trước last_error (khác last_error): cho biết line đang
+     * dịch về phía nào. Và thời điểm bắt đầu báo "mắt ảo" (xem cuối hàm). */
+    static float prev_error = 0.0f;
+    static uint32_t virt_since = 0;
+    static bool     virt_on = false;
     /* Lọc chống dội từng mắt: chỉ nhận trạng thái mới khi LINE_DEBOUNCE_N lần đọc
      * liên tiếp (mỗi lần 10 ms) cùng cho kết quả đó. Khi động cơ kéo dòng lớn,
      * nhiễu trên nguồn/GND làm một mắt lật sai trong một mẫu lẻ; line thật đi
@@ -60,7 +65,37 @@ AGV_LineSample AGV_Line_Read(void)
     }
     out.valid = found;
     out.error = found ? best : 0.0f;
-    if (found) last_error = best;
+    if (found) {
+        if (best != last_error) prev_error = last_error;
+        last_error = best;
+        virt_on = false;
+        return out;
+    }
+
+    /* Mắt ảo cho mắt bị tắt: line hẹp nằm đúng dưới mắt hỏng thì không mắt nào
+     * thấy -> trước đây báo mất line, rồi line hiện ở mắt kế bên ngoài (vd. S5,
+     * err +2) làm xe bẻ lái hết mức và lắc ngày càng mạnh. Nếu line vừa ở mắt kế
+     * bên trong và đang dịch về phía mắt hỏng, hoặc vừa ở mắt kế bên ngoài (xe
+     * đang bẻ về phía đó nên line dịch vào trong), coi như line nằm dưới mắt hỏng
+     * trong tối đa LINE_DEAD_EYE_HOLD_MS; quá thời gian mới báo mất line. */
+    for (uint32_t i = 0; i < 5; ++i) {
+        if (AGV_LINE_USE_MASK & (1U << (4U-i))) continue;            /* mắt còn dùng */
+        float w = (float)weights[i];
+        float inner = (w > 0.0f) ? w - 1.0f : w + 1.0f;               /* mắt kế, phía giữa */
+        float outer = (w > 0.0f) ? w + 1.0f : w - 1.0f;               /* mắt kế, phía mép */
+        bool toward = (w > 0.0f) ? (prev_error < last_error) : (prev_error > last_error);
+        bool near_inner = (last_error == inner) && toward;
+        bool near_outer = (w > 0.0f) ? (last_error > inner && last_error <= outer)
+                                     : (last_error < inner && last_error >= outer);
+        if (!(near_inner || near_outer)) continue;
+        uint32_t now = HAL_GetTick();
+        if (!virt_on) { virt_on = true; virt_since = now; }
+        if (now - virt_since < LINE_DEAD_EYE_HOLD_MS) {
+            out.valid = true;
+            out.error = w;          /* last_error giữ nguyên: hết giờ thì tìm line theo nó */
+        }
+        break;
+    }
     /* 00000 = lost line; 11111 may be intersection - application interprets. */
     return out;
 }

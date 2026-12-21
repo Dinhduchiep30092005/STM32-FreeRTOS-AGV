@@ -16,7 +16,10 @@
 /* Mắt dùng để dò line: bit 4 = S1 (trái) ... bit 0 = S5 (phải). 0x1F dùng cả 5.
  * 0x1D bỏ S4: mắt S4 trên module báo đen sai (xe lượn tròn trên sàn trống).
  * Sửa/thay xong S4 thì đặt lại 0x1F. Mắt bị tắt luôn hiện ○ trong telemetry. */
-#define AGV_LINE_USE_MASK  0x1DU
+#define AGV_LINE_USE_MASK  0x1FU   /* 22/12: người dùng bật lại S4 (trước đó 0x1D) */
+/* Line hẹp nằm dưới mắt bị tắt: báo vị trí mắt đó (mắt ảo) tối đa chừng này ms
+ * trước khi coi là mất line (agv_line.c) */
+#define LINE_DEAD_EYE_HOLD_MS  300U
 #define LINE_DEBOUNCE_N    1   /* số lần đọc liên tiếp (10 ms/lần) để nhận trạng thái mới; 1 = tắt lọc
                                   (lọc làm xe phản ứng chậm ở cua; bật lại 2-3 nếu cảm biến chập chờn) */
 
