@@ -13,6 +13,7 @@ EventGroupHandle_t   egSystem;
 StreamBufferHandle_t sbUartRx;
 Params_t             gParams;
 volatile int16_t     gManualL, gManualR;
+volatile bool        gManualSpeed;
 volatile TickType_t  gManualUntil;
 
 static uint8_t uartRxByte;
@@ -141,7 +142,12 @@ static void ControlTask(void *arg)
                    && !(ev & EVT_ESTOP)
                    && (int32_t)(gManualUntil - now) > 0;
 
-        if (manual) {
+        if (manual && gManualSpeed) {
+            /* MV: gManualL/R là rpm, giữ bằng vòng PI tốc độ. PID đã được xoá ở
+             * nhánh stop của các chu kỳ IDLE trước đó nên không xoá lại ở đây. */
+            control_speed_step((float)gManualL, (float)gManualR,
+                               s.rpmL, s.rpmR, dt, &pwmL, &pwmR);
+        } else if (manual) {
             control_reset_all();
             pwmL = gManualL;
             pwmR = gManualR;
@@ -191,25 +197,16 @@ static void SensorTask(void *arg)
     SensorData_t s = {0};
     bool         prevLost = false;
     uint16_t     allBlackMs = 0;      /* thời gian cả 5 mắt đen liên tục */
-    uint32_t     wL[ENC_WIN] = {0}, wR[ENC_WIN] = {0}, wMs[ENC_WIN] = {0};
-    uint8_t      k = 0;
 
     for (;;) {
         vTaskDelayUntil(&last, pdMS_TO_TICKS(SENSOR_PERIOD_MS));
 
         s.line = AGV_Line_Read();
 
-        /* Task DUY NHẤT gọi AGV_Encoder_Sample (hàm có trạng thái bên trong) */
-        AGV_EncoderSample e = AGV_Encoder_Sample();
-        wL[k] = e.left_delta;  wR[k] = e.right_delta;  wMs[k] = e.dt_ms;
-        k = (uint8_t)((k + 1) % ENC_WIN);
-
-        uint32_t sumL = 0, sumR = 0, sumMs = 0;
-        for (uint8_t i = 0; i < ENC_WIN; i++) { sumL += wL[i]; sumR += wR[i]; sumMs += wMs[i]; }
-        s.rpmL = sumMs ? (float)sumL * 60000.0f / (ENC_CPWR * (float)sumMs) : 0.0f;
-        s.rpmR = sumMs ? (float)sumR * 60000.0f / (ENC_CPWR * (float)sumMs) : 0.0f;
-        /* Khi Mảng 1 có AGV_Encoder_GetRpmPeriod(): thay 2 dòng trên bằng
-           s.rpmL = AGV_Encoder_GetRpmPeriod(0); s.rpmR = AGV_Encoder_GetRpmPeriod(1); */
+        /* Tốc độ theo chu kỳ giữa hai xung (TIM2 1 µs), không còn nhảy bậc 30 rpm
+         * như cách đếm xung trong cửa sổ 100 ms trước đây. */
+        s.rpmL = AGV_Encoder_GetRpmPeriod(0);
+        s.rpmR = AGV_Encoder_GetRpmPeriod(1);
 
         s.tick = xTaskGetTickCount();
         xQueueOverwrite(qSensor, &s);

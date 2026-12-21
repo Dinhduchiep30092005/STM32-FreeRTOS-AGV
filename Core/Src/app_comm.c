@@ -101,8 +101,28 @@ static void handle_line(char *line)
             xEventGroupClearBits(egSystem, EVT_ESTOP);   /* sau S vẫn thử được */
             gManualL = (int16_t)l;
             gManualR = (int16_t)r;
+            gManualSpeed = false;
             gManualUntil = xTaskGetTickCount() + pdMS_TO_TICKS(MANUAL_TEST_MS);
             snprintf(out, sizeof out, "OK MT %ld %ld\r\n", l, r);
+            comm_send(out);
+        }
+    }
+    else if (strncmp(line, "MV ", 3) == 0) {
+        /* MV <rpmTrái> <rpmPhải>: giữ tốc độ bằng vòng PI khi IDLE, tự dừng sau
+         * MANUAL_TEST_MS. Dùng để chỉnh KP2/KI2 khi kê bánh. Chỉ tốc độ dương:
+         * encoder một kênh không biết chiều quay. */
+        char *e1, *e2;
+        long l = strtol(line + 3, &e1, 10);
+        long r = strtol(e1, &e2, 10);
+        if (e1 == line + 3 || e2 == e1 || l < 0 || l > 400 || r < 0 || r > 400) {
+            comm_send("ERR RANGE\r\n");
+        } else {
+            xEventGroupClearBits(egSystem, EVT_ESTOP);
+            gManualL = (int16_t)l;
+            gManualR = (int16_t)r;
+            gManualSpeed = true;
+            gManualUntil = xTaskGetTickCount() + pdMS_TO_TICKS(MANUAL_TEST_MS);
+            snprintf(out, sizeof out, "OK MV %ld %ld\r\n", l, r);
             comm_send(out);
         }
     }

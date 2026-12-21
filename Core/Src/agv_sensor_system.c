@@ -5,6 +5,7 @@ void AGV_Sensors_Init(TIM_HandleTypeDef *htim2_us, TIM_HandleTypeDef *htim1_pwm,
     HAL_TIM_Base_Start(htim2_us);
     AGV_Sonar_Init(htim2_us);
     AGV_Encoder_Init(encoder_counts_per_wheel_rev);
+    AGV_Encoder_UseTimer(htim2_us);
     AGV_Servo_Start(htim1_pwm);
     AGV_Servo_SetAngle(htim1_pwm,90U);
 }

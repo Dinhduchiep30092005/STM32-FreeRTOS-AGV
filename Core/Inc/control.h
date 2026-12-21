@@ -13,7 +13,7 @@ void control_set_gains(float kp_line, float kd_line,
                        float kp_spd,  float ki_spd,
                        float kp_dist, float vbase);
 
-// Hệ số chạy hở (CTRL_OPEN_LOOP = 1), chỉ ControlTask được gọi
+// PWM tính trước: FFG, FFML/FFMR, TRL/TRR (dùng cả khi chạy hở và chạy kín), chỉ ControlTask được gọi
 void control_set_open_loop(float ff_gain, float ff_min_l, float ff_min_r,
                            float trim_l, float trim_r);
 
@@ -28,6 +28,10 @@ void control_set_search(float v);
 
 void control_line_step(float err, bool valid, float rpmL, float rpmR,
                        float dt, int16_t *pwmL, int16_t *pwmR);
+
+// Lệnh thử MV: giữ tốc độ vL, vR (rpm) bằng vòng PI tốc độ, chỉ ControlTask được gọi
+void control_speed_step(float vL, float vR, float rpmL, float rpmR,
+                        float dt, int16_t *pwmL, int16_t *pwmR);
 
 void control_follow_step(float dist_cm, uint8_t fcL, uint8_t fcR,
                          float rpmL, float rpmR, float dt,

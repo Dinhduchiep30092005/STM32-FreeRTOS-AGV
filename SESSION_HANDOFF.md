@@ -16,7 +16,7 @@ File này ghi lại trạng thái xe sau buổi chạy thử dài ngày 20–21/
   | 500 | 486 | 524 |
 
   Hai encoder đều đếm đúng, đúng cột. rpm vẫn nhảy bậc 30 (đếm xung trong 100 ms).
-- **Đề xuất đang chờ người dùng trả lời "ok":** chuyển sang **chạy kín** (xem mục 6, việc 1).
+- **Đã viết xong chạy kín (người dùng đồng ý 21/12), CHƯA nạp vào chip:** đo rpm theo chu kỳ giữa hai xung (TIM2 µs), `CTRL_OPEN_LOOP 0`, PI cộng thêm vào PWM tính trước, lệnh `MV l r` để chỉnh `KP2`/`KI2` khi kê bánh. Mặc định `KP2 1.5`, `KI2 8`. Xem mục 6, việc 1.
 
 ## 2. Phần cứng: những gì đã biết
 
@@ -41,7 +41,9 @@ Tất cả nằm trên `main`. Hằng số chỉnh ở `Core/Inc/app_config.h` (
 
 | Tính năng | Chỗ | Ghi chú |
 |---|---|---|
-| Chạy hở (không dùng encoder) | `CTRL_OPEN_LOOP 1` | PWM = (FFMx + FFG × rpm) × TRx. Có đủ 2 encoder thì đặt 0 (khi đó nối encoder trái → PB6, phải → PB7) |
+| Chạy kín / chạy hở | `CTRL_OPEN_LOOP 0` | Kín: PWM = (FFMx + FFG × rpm) × TRx + KP2 × e + I (I ≤ ±`SPD_I_MAX` 400 PWM, tính trong `speed_to_pwm`). Hở (1): bỏ phần PI |
+| rpm theo chu kỳ xung | `ENC_PERIOD_AVG 2`, `ENC_STALL_MS 400` | `AGV_Encoder_GetRpmPeriod()` trong `agv_encoder.c`: TIM2 16 bit + HAL_GetTick để biết số lần tràn; bánh chậm lại thì rpm giới hạn theo thời gian từ xung cuối |
+| Lệnh thử vòng tốc độ | `MV <rpm trái> <rpm phải>` | Chỉ khi IDLE, 0 … 400 rpm, tự dừng sau 3 s |
 | PWM nền riêng mỗi bánh | `DEF_FF_MIN_L/R` = 200/200 | Lệnh `FFML`, `FFMR` |
 | Đảo chiều động cơ | `MOTOR_L_INVERT 1`, `MOTOR_R_INVERT 0` | Xem mục 2 (TB6612) |
 | Xoá cờ vật cản khi M0/M1/M2 | `app_mode.c` | |
@@ -92,7 +94,7 @@ Python: `C:\Users\OS\AppData\Local\Programs\Python\Python313\python.exe` (chạy
 
 ## 6. Việc tiếp theo (theo thứ tự)
 
-1. **Chuyển sang chạy kín** (đã đề xuất, chờ người dùng "ok"; cần nạp lại):
+1. **Chuyển sang chạy kín** (code đã xong, build sạch; việc còn lại: nạp, rồi kê bánh thử `MV 60 60`, `MV 120 120`, `MV 30 100`, xem `rpmL/rpmR` bám mục tiêu, lắc thì giảm `KP2`, chậm về đích thì tăng `KI2`; rồi `M1` trên sàn):
    - Đo tốc độ theo **chu kỳ giữa hai xung** bằng TIM2 (đếm µs, đã dùng cho sonar) thay vì đếm xung trong 100 ms (`SensorTask` trong `app_rtos.c`, `AGV_Encoder_*` trong `agv_encoder.c`; trong code có sẵn ghi chú chỗ thay bằng `AGV_Encoder_GetRpmPeriod`). Cần xử lý bánh đứng yên (quá thời gian không có xung → rpm = 0).
    - `CTRL_OPEN_LOOP 0`, giữ phần feedforward (FFM + FFG × rpm) làm điểm xuất phát cho PI để PI chỉ bù phần chênh (sửa `speed_to_pwm` trong `control.c`, hiện nhánh chạy kín chỉ gọi `pid_update`).
    - Kê bánh chỉnh `KP2`/`KI2` (mặc định 7,5 / 1,2) bằng `MT`-kiểu hoặc `M1` khi kê, rồi mới chạy line trên sàn.

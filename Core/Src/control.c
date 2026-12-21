@@ -21,20 +21,31 @@ static float ff_min_l = DEF_FF_MIN_L, ff_min_r = DEF_FF_MIN_R;
 static float trim_l  = DEF_TRIM_L,  trim_r = DEF_TRIM_R;
 
 // Tốc độ mong muốn (rpm) -> PWM của một bánh.
-// Chạy hở: PWM tính thẳng từ rpm, không cần encoder. Chạy kín: vòng PI tốc độ.
+// Chạy hở: PWM tính thẳng từ rpm, không cần encoder.
+// Chạy kín: vẫn tính PWM trước như chạy hở (điểm xuất phát), rồi cộng vòng PI để
+// bù phần chênh giữa rpm mong muốn và rpm đo. Khâu I lưu thẳng theo đơn vị PWM
+// (pid->integral) để giới hạn SPD_I_MAX không đổi khi chỉnh KI2.
 static int16_t speed_to_pwm(PID_t *pid, float v_target, float rpm,
                             float ff_min, float trim, float dt) {
+    if (v_target <= 0.0f) { pid_reset(pid); return 0; }
+    float pwm = (ff_min + ff_gain * v_target) * trim;
 #if CTRL_OPEN_LOOP
     (void)pid; (void)rpm; (void)dt;
-    if (v_target <= 0.0f) return 0;
-    float pwm = (ff_min + ff_gain * v_target) * trim;
+#else
+    float e = v_target - rpm;
+    float i_new = pid->integral + pid->Ki * e * dt;
+    if (i_new >  SPD_I_MAX) i_new =  SPD_I_MAX;
+    if (i_new < -SPD_I_MAX) i_new = -SPD_I_MAX;
+    float u = pwm + pid->Kp * e + i_new;
+    // Chống tích phân bão hòa: PWM đã chạm biên mà sai lệch còn đẩy ra ngoài thì
+    // không cộng thêm vào khâu I
+    if ((u > (float)MAX_PWM && e > 0.0f) || (u < 0.0f && e < 0.0f)) i_new = pid->integral;
+    pid->integral = i_new;
+    pwm = u;
+#endif
     if (pwm > (float)MAX_PWM) pwm = (float)MAX_PWM;
     if (pwm < 0.0f)           pwm = 0.0f;
     return (int16_t)pwm;
-#else
-    (void)ff_min; (void)trim;
-    return (int16_t)pid_update(pid, v_target, rpm, dt);
-#endif
 }
 
 void control_init(void) {
@@ -42,10 +53,10 @@ void control_init(void) {
     pid_init(&pid_line, DEF_KP_LINE, 0.0f, DEF_KD_LINE, -100.0f, 100.0f, 20.0f);
     // PID Khoảng cách: khoảng cách -> V_base [-150..+150 rpm]
     pid_init(&pid_dist, 8.0f, 0.2f, 1.0f, -150.0f, 150.0f, 50.0f);
-    // PID Tốc độ 2 bánh (vòng trong): sai số rpm -> xung PWM [0..+1000], chỉ chạy tiến
-    // Kd = 0: rpm đo theo cửa sổ 100 ms nhảy bậc 30 rpm, khâu D sẽ tạo gai ~300 PWM
-    pid_init(&pid_speed_L, 7.5f, 1.2f, 0.0f, 0.0f, MAX_PWM, 300.0f);
-    pid_init(&pid_speed_R, 7.5f, 1.2f, 0.0f, 0.0f, MAX_PWM, 300.0f);
+    // PI tốc độ 2 bánh (vòng trong), tính trong speed_to_pwm (không dùng pid_update):
+    // chỉ dùng Kp, Ki và integral (đơn vị PWM). Kd = 0 vì rpm đo theo chu kỳ xung còn nhiễu.
+    pid_init(&pid_speed_L, DEF_KP_SPD, DEF_KI_SPD, 0.0f, 0.0f, MAX_PWM, SPD_I_MAX);
+    pid_init(&pid_speed_R, DEF_KP_SPD, DEF_KI_SPD, 0.0f, 0.0f, MAX_PWM, SPD_I_MAX);
 }
 
 void control_reset_all(void) {
@@ -160,6 +171,13 @@ void control_line_step(float err, bool valid, float rpmL, float rpmR,
     // Vòng trong: tính giá trị PWM cấp cho 2 bánh
     *pwmL = speed_to_pwm(&pid_speed_L, v_target_L, rpmL, ff_min_l, trim_l, dt);
     *pwmR = speed_to_pwm(&pid_speed_R, v_target_R, rpmR, ff_min_r, trim_r, dt);
+}
+
+// Lệnh thử MV: giữ tốc độ hai bánh (rpm) bằng vòng PI, dùng để chỉnh KP2/KI2 khi kê bánh
+void control_speed_step(float vL, float vR, float rpmL, float rpmR,
+                        float dt, int16_t *pwmL, int16_t *pwmR) {
+    *pwmL = speed_to_pwm(&pid_speed_L, vL, rpmL, ff_min_l, trim_l, dt);
+    *pwmR = speed_to_pwm(&pid_speed_R, vR, rpmR, ff_min_r, trim_r, dt);
 }
 
 void control_follow_step(float dist_cm, uint8_t fcL, uint8_t fcR,

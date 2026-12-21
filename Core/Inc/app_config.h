@@ -27,8 +27,11 @@
 
 /* ----- Encoder ----- */
 #define ENC_CPWR             20.0f  /* count / vòng bánh: Mảng 1 hiệu chuẩn lại */
-#define ENC_WIN                10   /* cửa sổ làm mượt: 10 mẫu x 10 ms = 100 ms */
 #define ENC_DEBOUNCE_MS         3   /* bỏ cạnh encoder đến sớm hơn mức này (nhiễu dội) */
+/* Đo tốc độ theo chu kỳ giữa hai xung (TIM2 1 µs), thay cho đếm xung trong 100 ms
+ * (chỉ phân giải 30 rpm). */
+#define ENC_PERIOD_AVG          2   /* trung bình số chu kỳ gần nhất (khe đĩa không đều) */
+#define ENC_STALL_MS          400   /* quá mức này không có xung -> rpm = 0 (dưới ~7,5 rpm) */
 
 /* ----- Siêu âm và servo ----- */
 #define OBSTACLE_CM_LINE     15.0f
@@ -50,7 +53,7 @@
 #define LINE_INNER_MIN_FRAC  0.25f /* bánh trong giữ >= 25% tốc độ tiến; chỉ khi chỉ còn S1/S5 (err = ±2) mới được dừng */
 #define LINE_CURVE_SLOW_FRAC 0.6f  /* giảm tốc khi vào cua: lệch 2 mắt còn 40% tốc độ tiến (0.7 ôm cua quá đà) */
 #define LINE_SPIN_STOP_MS    1500 /* chỉ còn S1/S5 (bánh trong đứng) liên tục lâu hơn mức này -> dừng xe */
-#define MANUAL_TEST_MS       3000 /* lệnh MT <trái> <phải>: chạy động cơ trực tiếp, tự dừng sau mức này */
+#define MANUAL_TEST_MS       3000 /* lệnh MT <trái> <phải> (PWM) và MV <trái> <phải> (rpm, chạy kín): tự dừng sau mức này */
 #define SOFT_START_MS         300 /* vào LINE/FOLLOW: PWM tăng dần từ 0 trong khoảng này (bánh xoay kịp quay thẳng) */
 #define SENSOR_STALE_MS        50   /* dữ liệu cũ hơn mức này -> dừng xe */
 #define RANGE_STALE_MS        150   /* qRange: hơn 2 chu kỳ sonar (60 ms)   */
@@ -58,16 +61,21 @@
 /* ----- Tham số mặc định (khớp control_init của Mảng 2) ----- */
 #define DEF_KP_LINE          55.0f   /* có giảm tốc khi vào cua; 55 không lắc trên đường thẳng, 45 rẽ chưa đủ */
 #define DEF_KD_LINE           8.0f   /* dập lắc khi line dịch nhanh */
-#define DEF_KP_SPD            7.5f
-#define DEF_KI_SPD            1.2f
+/* PI tốc độ (chạy kín), cộng thêm vào PWM tính trước FFM + FFG x rpm:
+ * KP2: PWM cho mỗi rpm sai lệch; KI2: PWM cho mỗi rpm x giây sai lệch.
+ * Bánh tăng khoảng 1 rpm cho mỗi PWM, nên KP2 7,5 (giá trị cũ) làm vòng dao động. */
+#define DEF_KP_SPD            1.5f
+#define DEF_KI_SPD            8.0f
+#define SPD_I_MAX           400.0f   /* giới hạn khâu I (đơn vị PWM), hai chiều */
 #define DEF_KP_DIST           8.0f
 #define DEF_VBASE            60.0f   /* tốc độ đường thẳng; vào cua tự giảm (LINE_CURVE_SLOW_FRAC) */
 
 /* ----- Chạy hở: không dùng encoder để giữ tốc độ -----
  * 1: PWM = (FF_MIN_x + FF_GAIN * rpm_mong_muốn) * TRIM_x, bỏ qua vòng PI tốc độ.
  *    Dùng khi encoder hỏng hoặc thiếu (hiện chỉ còn 1 FC-03 chạy được).
- * 0: vòng PI tốc độ dùng encoder như thiết kế (cần đủ 2 encoder). */
-#define CTRL_OPEN_LOOP          1
+ * 0: chạy kín: PWM = (FF_MIN_x + FF_GAIN * rpm) * TRIM_x + PI(rpm mong muốn - rpm đo).
+ *    Đủ 2 FC-03 từ 21/12/2026 nên đang dùng 0. */
+#define CTRL_OPEN_LOOP          0
 /* Đo khi kê bánh (encoder còn tốt): PWM 150/250/350/500 -> 96/161/199/352 rpm,
  * khớp rpm ≈ 0,715 x (PWM - 30) -> FFG ≈ 1,4. FFM lấy 60 (dư cho tải trên sàn). */
 #define DEF_FF_GAIN           1.4f   /* PWM cho mỗi rpm mong muốn              */

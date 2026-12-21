@@ -14,4 +14,8 @@ typedef struct {
 void AGV_Encoder_Init(float counts_per_wheel_rev);
 void AGV_Encoder_OnEXTI(uint16_t gpio_pin);
 AGV_EncoderSample AGV_Encoder_Sample(void);
+/* Đo tốc độ theo chu kỳ giữa hai xung (TIM2 đếm µs). Gọi UseTimer một lần lúc khởi tạo. */
+void  AGV_Encoder_UseTimer(TIM_HandleTypeDef *htim_us);
+/* wheel 0 = trái (PB6), 1 = phải (PB7). Trả rpm >= 0; 0 khi quá ENC_STALL_MS không có xung. */
+float AGV_Encoder_GetRpmPeriod(uint8_t wheel);
 #endif

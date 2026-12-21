@@ -1,20 +1,105 @@
 #include "agv_encoder.h"
+#include "app_config.h"
 static volatile uint32_t encoder_l = 0, encoder_r = 0;
 static uint32_t prev_l=0, prev_r=0, prev_ms=0;
 static float cpwr = AGV_ENCODER_COUNTS_PER_WHEEL_REV;
+
+/* ----- Đo tốc độ theo chu kỳ giữa hai xung -----
+ * Mỗi cạnh lên ghi thời điểm theo TIM2 (1 µs, 16 bit, tràn sau 65,5 ms) và theo
+ * HAL_GetTick (1 ms). TIM2 cho phần lẻ chính xác tới µs; HAL_GetTick cho biết
+ * TIM2 đã tràn bao nhiêu lần: chu kỳ = d16 + 65536 x k, k chọn sao cho gần
+ * d_ms x 1000 nhất (sai số của d_ms chỉ ±1 ms, nhỏ hơn nhiều so với 65,5 ms).
+ * Giữ ENC_PERIOD_AVG chu kỳ gần nhất để trung bình: các khe trên đĩa không đều. */
+typedef struct {
+    uint32_t period_us[ENC_PERIOD_AVG];
+    uint8_t  idx, n;              /* n: số chu kỳ hợp lệ đã có (<= ENC_PERIOD_AVG) */
+    uint16_t last_cnt;            /* TIM2 lúc cạnh trước */
+    uint32_t last_ms;             /* HAL_GetTick lúc cạnh trước */
+    bool     started;             /* đã có ít nhất một cạnh */
+} EncPeriod_t;
+static volatile EncPeriod_t per[2];
+static TIM_HandleTypeDef *us_tim = NULL;
+
 void AGV_Encoder_Init(float counts_per_wheel_rev)
 {
     if (counts_per_wheel_rev > 0.0f) cpwr=counts_per_wheel_rev;
     uint32_t primask = __get_PRIMASK(); __disable_irq();
     encoder_l=0; encoder_r=0;
+    per[0].n = per[1].n = 0;
+    per[0].idx = per[1].idx = 0;
+    per[0].started = per[1].started = false;
     if (!primask) __enable_irq();
     prev_l=0; prev_r=0; prev_ms=HAL_GetTick();
 }
+
+void AGV_Encoder_UseTimer(TIM_HandleTypeDef *htim_us) { us_tim = htim_us; }
+
+static void period_edge(volatile EncPeriod_t *e)
+{
+    if (us_tim == NULL) return;
+    uint16_t cnt = (uint16_t)__HAL_TIM_GET_COUNTER(us_tim);
+    uint32_t ms  = HAL_GetTick();
+    if (e->started) {
+        uint32_t d_ms = ms - e->last_ms;
+        if (d_ms >= ENC_STALL_MS) {
+            /* Bánh vừa quay lại sau khi đứng: chu kỳ này không phản ánh tốc độ */
+            e->n = 0;
+            e->idx = 0;
+        } else {
+            uint32_t d16 = (uint16_t)(cnt - e->last_cnt);
+            int32_t  k   = ((int32_t)(d_ms * 1000U) - (int32_t)d16 + 32768) / 65536;
+            if (k < 0) k = 0;
+            e->period_us[e->idx] = d16 + 65536U * (uint32_t)k;
+            e->idx = (uint8_t)((e->idx + 1U) % ENC_PERIOD_AVG);
+            if (e->n < ENC_PERIOD_AVG) e->n++;
+        }
+    }
+    e->last_cnt = cnt;
+    e->last_ms  = ms;
+    e->started  = true;
+}
+
 void AGV_Encoder_OnEXTI(uint16_t pin)
 {
-    if (pin == AGV_ENCODER_L_PIN) encoder_l++;
-    else if (pin == AGV_ENCODER_R_PIN) encoder_r++;
+    if (pin == AGV_ENCODER_L_PIN)      { encoder_l++; period_edge(&per[0]); }
+    else if (pin == AGV_ENCODER_R_PIN) { encoder_r++; period_edge(&per[1]); }
 }
+
+float AGV_Encoder_GetRpmPeriod(uint8_t wheel)
+{
+    if (wheel > 1U || us_tim == NULL || cpwr <= 0.0f) return 0.0f;
+    volatile EncPeriod_t *e = &per[wheel];
+
+    uint32_t primask = __get_PRIMASK(); __disable_irq();
+    uint8_t  n = e->n;
+    bool     started = e->started;
+    uint16_t last_cnt = e->last_cnt;
+    uint32_t last_ms = e->last_ms;
+    uint32_t sum = 0;
+    for (uint8_t i = 0; i < n; i++) sum += e->period_us[i];
+    uint16_t cnt = (uint16_t)__HAL_TIM_GET_COUNTER(us_tim);
+    uint32_t ms  = HAL_GetTick();
+    if (!primask) __enable_irq();
+
+    if (!started || n == 0U) return 0.0f;
+    uint32_t d_ms = ms - last_ms;
+    if (d_ms >= ENC_STALL_MS) return 0.0f;        /* lâu không có xung: bánh đứng */
+
+    float rpm = 60.0e6f * (float)n / (cpwr * (float)sum);
+
+    /* Bánh đang chậm lại: từ cạnh cuối tới giờ đã lâu hơn một chu kỳ trung bình,
+     * nên tốc độ thật không thể lớn hơn giá trị tính từ khoảng thời gian đó. */
+    uint32_t d16 = (uint16_t)(cnt - last_cnt);
+    int32_t  k   = ((int32_t)(d_ms * 1000U) - (int32_t)d16 + 32768) / 65536;
+    if (k < 0) k = 0;
+    uint32_t since_us = d16 + 65536U * (uint32_t)k;
+    if (since_us > 0U) {
+        float rpm_max = 60.0e6f / (cpwr * (float)since_us);
+        if (rpm_max < rpm) rpm = rpm_max;
+    }
+    return rpm;
+}
+
 AGV_EncoderSample AGV_Encoder_Sample(void)
 {
     AGV_EncoderSample s={0};

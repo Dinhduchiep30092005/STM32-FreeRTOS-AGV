@@ -40,6 +40,7 @@ extern Params_t             gParams;   /* chỉ truy cập khi giữ mtxParams *
 /* Lệnh thử động cơ MT (chỉ khi IDLE): CommTask ghi, ControlTask đọc. Ghi
  * gManualUntil SAU CÙNG; mỗi biến 16/32 bit đọc ghi nguyên tử trên Cortex-M3. */
 extern volatile int16_t      gManualL, gManualR;
+extern volatile bool         gManualSpeed;   /* true: MV (gManualL/R là rpm), false: MT (PWM) */
 extern volatile TickType_t   gManualUntil;
 
 void ModeTask(void *arg);   /* app_mode.c */
