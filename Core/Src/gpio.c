@@ -72,7 +72,7 @@ void MX_GPIO_Init(void)
   GPIO_InitStruct.Pin = LINE0_Pin|LINE1_Pin|LINE2_Pin|LINE3_Pin
                           |LINE4_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /*Configure GPIO pins : FC_L_Pin FC_R_Pin */
