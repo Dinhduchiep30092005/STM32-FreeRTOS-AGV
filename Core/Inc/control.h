@@ -29,6 +29,9 @@ void control_set_search(float v);
 // Thời gian xoay tại chỗ tối đa (ms) trước khi dừng xe (lệnh SPN), chỉ ControlTask được gọi
 void control_set_spin_stop(float ms);
 
+// Khởi động mềm khi chạy kín: nhân tốc độ đặt của cả hai bánh với k (0..1)
+void control_set_ramp(float k);
+
 void control_line_step(float err, bool valid, float rpmL, float rpmR,
                        float dt, int16_t *pwmL, int16_t *pwmR);
 

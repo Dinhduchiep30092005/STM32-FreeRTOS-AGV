@@ -145,6 +145,17 @@ static void ControlTask(void *arg)
                    && !(ev & EVT_ESTOP)
                    && (int32_t)(gManualUntil - now) > 0;
 
+        /* Khởi động mềm: vừa vào LINE/FOLLOW thì tăng tuyến tính từ 0 trong
+         * SOFT_START_MS, xe không giật và bánh xoay phía sau kịp quay thẳng thay
+         * vì đẩy đuôi xe lệch. Chạy kín: tăng tốc độ đặt (control_set_ramp);
+         * chạy hở: tăng PWM (bên dưới). Không áp cho lệnh thử MT/MV. */
+        float ramp = 1.0f;
+        if (!manual && (mode & (MODE_LINE | MODE_FOLLOW)) && softMs < SOFT_START_MS) {
+            softMs += CONTROL_PERIOD_MS;
+            ramp = (float)softMs / (float)SOFT_START_MS;
+        }
+        control_set_ramp(CTRL_OPEN_LOOP ? 1.0f : ramp);
+
         if (manual && gManualSpeed) {
             /* MV: gManualL/R là rpm, giữ bằng vòng PI tốc độ. PID đã được xoá ở
              * nhánh stop của các chu kỳ IDLE trước đó nên không xoá lại ở đây. */
@@ -171,14 +182,12 @@ static void ControlTask(void *arg)
             control_reset_all();
         }
 
-        /* Khởi động mềm: vừa vào LINE/FOLLOW thì PWM tăng tuyến tính từ 0 trong
-         * SOFT_START_MS, xe không giật và bánh xoay phía sau kịp quay thẳng
-         * thay vì đẩy đuôi xe lệch. Không áp cho lệnh thử MT. */
-        if (!manual && (mode & (MODE_LINE | MODE_FOLLOW)) && softMs < SOFT_START_MS) {
-            softMs += CONTROL_PERIOD_MS;
-            pwmL = (int16_t)((int32_t)pwmL * softMs / SOFT_START_MS);
-            pwmR = (int16_t)((int32_t)pwmR * softMs / SOFT_START_MS);
+#if CTRL_OPEN_LOOP
+        if (ramp < 1.0f) {
+            pwmL = (int16_t)((float)pwmL * ramp);
+            pwmR = (int16_t)((float)pwmR * ramp);
         }
+#endif
 
         /* 5. Nơi DUY NHẤT ghi xuống động cơ */
         if (pwmL == 0 && pwmR == 0) tb6612_stop();

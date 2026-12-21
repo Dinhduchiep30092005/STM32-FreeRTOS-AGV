@@ -32,7 +32,10 @@ void tb6612_set_motor(int16_t pwmL, int16_t pwmR) {
         HAL_GPIO_WritePin(AIN1_GPIO_Port, AIN1_Pin, GPIO_PIN_RESET);
         HAL_GPIO_WritePin(AIN2_GPIO_Port, AIN2_Pin, GPIO_PIN_SET);
     } else {
-        HAL_GPIO_WritePin(AIN1_GPIO_Port, AIN1_Pin, GPIO_PIN_RESET);
+        // PWM 0 khi đang chạy: phanh ngắn mạch (IN1 = H, IN2 = L, PWM = L), giống
+        // phần xung tắt của mọi PWM khác 0. Trước đây IN1 = IN2 = L (thả trôi):
+        // bánh trong ở góc cua quay theo đà thêm khoảng 0,5 s, xe rẽ không đủ gắt.
+        HAL_GPIO_WritePin(AIN1_GPIO_Port, AIN1_Pin, GPIO_PIN_SET);
         HAL_GPIO_WritePin(AIN2_GPIO_Port, AIN2_Pin, GPIO_PIN_RESET);
     }
     __HAL_TIM_SET_COMPARE(&MOTOR_TIM, CHANNEL_L, abs(pwmL));
@@ -45,12 +48,14 @@ void tb6612_set_motor(int16_t pwmL, int16_t pwmR) {
         HAL_GPIO_WritePin(BIN1_GPIO_Port, BIN1_Pin, GPIO_PIN_RESET);
         HAL_GPIO_WritePin(BIN2_GPIO_Port, BIN2_Pin, GPIO_PIN_SET);
     } else {
-        HAL_GPIO_WritePin(BIN1_GPIO_Port, BIN1_Pin, GPIO_PIN_RESET);
+        // Phanh như kênh A; dùng BIN1 = H (chân BIN2 kênh B hỏng chiều H)
+        HAL_GPIO_WritePin(BIN1_GPIO_Port, BIN1_Pin, GPIO_PIN_SET);
         HAL_GPIO_WritePin(BIN2_GPIO_Port, BIN2_Pin, GPIO_PIN_RESET);
     }
     __HAL_TIM_SET_COMPARE(&MOTOR_TIM, CHANNEL_R, abs(pwmR));
 }
 
+// Dừng hẳn (IDLE, STOP, cả hai PWM = 0): thả trôi
 void tb6612_stop(void) {
     HAL_GPIO_WritePin(AIN1_GPIO_Port, AIN1_Pin, GPIO_PIN_RESET);
     HAL_GPIO_WritePin(AIN2_GPIO_Port, AIN2_Pin, GPIO_PIN_RESET);

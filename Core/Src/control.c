@@ -13,6 +13,7 @@ static PID_t pid_speed_R;
 static float last_valid_err = 0.0f;
 static float search_v = LINE_SEARCH_V;  // rpm bánh ngoài khi xoay tìm line (lệnh SV)
 static float spin_stop_ms = (float)LINE_SPIN_STOP_MS;  // lệnh SPN
+static float ramp = 1.0f;             // khởi động mềm (chạy kín): hệ số nhân tốc độ đặt 0..1
 static float lost_s = 0.0f;           // thời gian mất line liên tục (s)
 static float sat_s  = 0.0f;           // thời gian rẽ hết mức liên tục (s)
 static bool  line_stuck = false;
@@ -29,10 +30,14 @@ static float trim_l  = DEF_TRIM_L,  trim_r = DEF_TRIM_R;
 static int16_t speed_to_pwm(PID_t *pid, float v_target, float rpm,
                             float ff_min, float trim, float dt) {
     if (v_target <= 0.0f) { pid_reset(pid); return 0; }
-    float pwm = (ff_min + ff_gain * v_target) * trim;
 #if CTRL_OPEN_LOOP
+    float pwm = (ff_min + ff_gain * v_target) * trim;
     (void)pid; (void)rpm; (void)dt;
 #else
+    // Khởi động mềm: tăng dần tốc độ đặt thay vì cắt PWM, để khâu I không tích
+    // luỹ trong lúc PWM bị giới hạn (trước đây vọt lên 90-160 rpm khi đặt 50)
+    v_target *= ramp;
+    float pwm = (ff_min + ff_gain * v_target) * trim;
     float e = v_target - rpm;
     float i_new = pid->integral + pid->Ki * e * dt;
     if (i_new >  SPD_I_MAX) i_new =  SPD_I_MAX;
@@ -76,6 +81,8 @@ bool control_line_stuck(void) { return line_stuck; }
 void control_set_search(float v) { search_v = v; }
 
 void control_set_spin_stop(float ms) { spin_stop_ms = ms; }
+
+void control_set_ramp(float k) { ramp = (k < 0.0f) ? 0.0f : (k > 1.0f ? 1.0f : k); }
 
 // Chỉ ControlTask được gọi. Không reset tích phân để xe không giật khi đổi hệ số.
 void control_set_gains(float kp_line, float kd_line,
