@@ -78,15 +78,15 @@ Mỗi lệnh là một dòng chữ in hoa, kết thúc bằng `\n`. Xe luôn tr�
 
 | Lệnh | Tham số (trường trong `gParams`) | Khoảng hợp lệ | Mặc định (`control_init`) |
 |---|---|---|---|
-| `KP1 x` | Kp vòng ngoài bám line (`kpLine`) | 0 … 200 | 55 (thử 25 khi chạy kín, VB 50) |
-| `KD1 x` | Kd vòng ngoài (`kdLine`) | 0 … 50 | 8 |
-| `KP2 x` | Kp vòng trong tốc độ bánh (`kpSpd`) | 0 … 50 | 1,5 (PWM / rpm) |
-| `KI2 x` | Ki vòng trong (`kiSpd`) | 0 … 50 | 8 (PWM / (rpm·s)) |
+| `KP1 x` | Kp vòng ngoài bám line (`kpLine`) | 0 … 200 | 15 |
+| `KD1 x` | Kd vòng ngoài (`kdLine`) | 0 … 50 | 3 |
+| `KP2 x` | Kp vòng trong tốc độ bánh (`kpSpd`) | 0 … 50 | 0,5 (PWM / rpm) |
+| `KI2 x` | Ki vòng trong (`kiSpd`) | 0 … 50 | 2 (PWM / (rpm·s)) |
 | `KPD x` | Kp khoảng cách (`kpDist`) | 0 … 50 | 8 |
 | `VB x` | Tốc độ cơ bản, rpm thật (`vBase`) | 0 … 250 | 50 |
-| `FFG x` | Chạy hở: PWM cho mỗi rpm mong muốn (`ffGain`) | 0 … 10 | 1,4 |
-| `FFML x` | Chạy hở: PWM nền bánh trái (`ffMinL`) | 0 … 700 | 200 |
-| `FFMR x` | Chạy hở: PWM nền bánh phải (`ffMinR`) | 0 … 700 | 200 |
+| `FFG x` | PWM tính trước cho mỗi rpm mong muốn (`ffGain`) | 0 … 10 | 1,75 |
+| `FFML x` | PWM nền bánh trái (`ffMinL`) | 0 … 700 | 130 |
+| `FFMR x` | PWM nền bánh phải (`ffMinR`) | 0 … 700 | 130 |
 | `TRL x` | Chạy hở: hệ số bù bánh trái (`trimL`) | 0,5 … 3 | 1 |
 | `TRR x` | Chạy hở: hệ số bù bánh phải (`trimR`) | 0,5 … 3 | 1 |
 | `SV x` | Tốc độ bánh ngoài khi xoay tìm line, rpm (`searchV`) | 0 … 250 | 70 |

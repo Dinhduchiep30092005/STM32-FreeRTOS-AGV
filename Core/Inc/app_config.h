@@ -62,13 +62,16 @@
 #define RANGE_STALE_MS        150   /* qRange: hơn 2 chu kỳ sonar (60 ms)   */
 
 /* ----- Tham số mặc định (khớp control_init của Mảng 2) ----- */
-#define DEF_KP_LINE          55.0f   /* có giảm tốc khi vào cua; 55 không lắc trên đường thẳng, 45 rẽ chưa đủ */
-#define DEF_KD_LINE           8.0f   /* dập lắc khi line dịch nhanh */
+/* 22/12, chạy kín, VB 50, cảm biến đã hạ sát sàn: KP1 15 / KD1 3 đi gần trọn vòng đường.
+ * KP1 30 làm bánh trong đứng hẳn ở err ±1 (PWM ~115 không lăn nổi trên sàn) -> xe xoay
+ * tại chỗ, quét qua line. Số cũ 55 / 8 là của chạy hở với rpm đo gấp đôi. */
+#define DEF_KP_LINE          15.0f
+#define DEF_KD_LINE           3.0f
 /* PI tốc độ (chạy kín), cộng thêm vào PWM tính trước FFM + FFG x rpm:
  * KP2: PWM cho mỗi rpm sai lệch; KI2: PWM cho mỗi rpm x giây sai lệch.
  * Bánh tăng khoảng 1 rpm cho mỗi PWM, nên KP2 7,5 (giá trị cũ) làm vòng dao động. */
-#define DEF_KP_SPD            1.5f
-#define DEF_KI_SPD            8.0f
+#define DEF_KP_SPD            0.5f   /* 22/12: PI chỉ bù chậm, PWM tính trước làm chính. Encoder 20 khe ở */
+#define DEF_KI_SPD            2.0f   /* 50 rpm có xung mỗi 60 ms: PI mạnh (1,5 / 8) phản ứng trễ, xe xoay quá đà */
 #define SPD_I_MAX           400.0f   /* giới hạn khâu I (đơn vị PWM), hai chiều */
 #define DEF_KP_DIST           8.0f
 #define DEF_VBASE            50.0f   /* rpm thật (chạy kín); vào cua tự giảm (LINE_CURVE_SLOW_FRAC).
@@ -90,8 +93,8 @@
  * kéo cả xe xoay. Trước đây bánh phải để cao hơn 70 vì tưởng kênh B yếu; thực ra
  * dây động cơ trái bị chập chờn rồi đứt. Sau khi hàn lại, MT 300/450/600 cho hai
  * bánh quay gần bằng nhau -> hai nền bằng nhau. */
-#define DEF_FF_MIN_L        100.0f   /* PWM nền bánh trái  */
-#define DEF_FF_MIN_R        100.0f   /* PWM nền bánh phải  */
+#define DEF_FF_MIN_L        130.0f   /* PWM nền bánh trái: 100 (đo khi kê bánh) quá thấp trên sàn,  */
+#define DEF_FF_MIN_R        130.0f   /* bánh trong ở tốc độ thấp không lăn nổi (22/12)              */
 #define DEF_TRIM_L            1.00f  /* hệ số bù bánh trái: tăng nếu xe lệch sang trái */
 #define DEF_TRIM_R            1.00f  /* hệ số bù bánh phải: tăng nếu xe lệch sang phải */
 
