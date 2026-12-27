@@ -4,6 +4,10 @@ File này ghi lại trạng thái xe sau buổi chạy thử dài ngày 20–21/
 
 ## 1. Tình trạng hiện tại (tóm tắt)
 
+- **27/12/2026 (mới nhất, thay cho các ghi chú cũ bên dưới về S4 và HC-SR04):**
+  - **Đã thay module line 5 mắt.** `RAW` khi kéo ngang line: line qua đủ S5 → S1 và ngược lại, rời line thì `00000`. `AGV_LINE_USE_MASK` đặt lại `0x1F`. **Chưa nạp, chưa chạy sàn.** Mắt S4 cũ từng qua phép kéo ngang mà vẫn báo đen sai khi chạy, nên phải xem lại S4 trong lượt sàn. Đủ 5 mắt thì KP1 15 có thể rẽ quá nhẹ ở góc gắt: thử 20–22.
+  - **Đã thay HC-SR04, con mới có phản hồi** (`SON`: rise = fall, st = 3). Vật đặt khoảng 20 cm: trung vị 22 cm, có lúc nhảy 12–64 cm (chưa rõ do vật di chuyển hay nhiễu).
+  - **OLED 1.3" mới:** cắm vào thì màn đen và đèn các cảm biến khác tắt → nguồn bị kéo sập (nghi ngược VCC/GND hoặc module chập). Chưa cắm lại; phải đo thông mạch VCC–GND trước.
 - **Firmware đang nạp trong chip:** commit `9f6a623` (bỏ qua mắt S4). Các commit sau đó trên `main` chỉ có file này.
 - **Xe dò line được:** đoạn thẳng bám êm, đoạn cong thoải đi được, tới góc gần vuông thì rẽ đúng chiều nhưng xoay chậm.
 - **Lượt chạy cuối cùng bị dừng vì pin yếu:** bánh quay chậm dần, rồi trên sàn không quay nổi ở PWM 284, Bluetooth mất kết nối mỗi khi động cơ khởi động (sụt áp). Kê lên thì `MT 400 400` vẫn quay được cả hai bánh. **Việc đầu tiên khi làm tiếp: sạc đầy pin.**

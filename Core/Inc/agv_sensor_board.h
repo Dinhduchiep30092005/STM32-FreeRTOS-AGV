@@ -14,11 +14,9 @@
 #define AGV_LINE_4         GPIO_PIN_4  /* rightmost */
 #define AGV_LINE_ACTIVE    GPIO_PIN_RESET /* calibration may change */
 /* Mắt dùng để dò line: bit 4 = S1 (trái) ... bit 0 = S5 (phải). 0x1F dùng cả 5.
- * 0x1D bỏ S4: mắt S4 trên module báo đen sai (xe lượn tròn trên sàn trống).
- * Sửa/thay xong S4 thì đặt lại 0x1F. Mắt bị tắt luôn hiện ○ trong telemetry. */
-#define AGV_LINE_USE_MASK  0x1DU   /* Tắt S4, mắt ảo thay (agv_line.c). 22/12: sau khi hạ thanh cảm biến
-                                       S4 qua được phép kéo ngang, nhưng chạy sàn lại báo đen liên tục 14 s
-                                       khi xe chạy vòng (tuỳ chỗ trên sàn) -> tắt lại. 0x1F nếu thay S4 */
+ * Mắt nào hỏng thì xóa bit của nó (vd 0x1D bỏ S4), mắt ảo sẽ thay (agv_line.c).
+ * 27/12: đã thay module 5 mắt, S4 qua phép thử kéo ngang line -> bật lại cả 5. */
+#define AGV_LINE_USE_MASK  0x1FU
 /* Line hẹp nằm dưới mắt bị tắt: báo vị trí mắt đó (mắt ảo) tối đa chừng này ms
  * trước khi coi là mất line (agv_line.c) */
 #define LINE_DEAD_EYE_HOLD_MS  300U
