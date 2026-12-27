@@ -213,6 +213,8 @@ void control_follow_step(float dist_cm, uint8_t fcL, uint8_t fcR,
     float v_target_R = v_base_follow - u_turn;
     if (v_target_L < 0.0f) v_target_L = 0.0f;
     if (v_target_R < 0.0f) v_target_R = 0.0f;
+    if (v_target_L > FOLLOW_V_MAX) v_target_L = FOLLOW_V_MAX;
+    if (v_target_R > FOLLOW_V_MAX) v_target_R = FOLLOW_V_MAX;
 
     *pwmL = speed_to_pwm(&pid_speed_L, v_target_L, rpmL, ff_min_l, trim_l, dt);
     *pwmR = speed_to_pwm(&pid_speed_R, v_target_R, rpmR, ff_min_r, trim_r, dt);

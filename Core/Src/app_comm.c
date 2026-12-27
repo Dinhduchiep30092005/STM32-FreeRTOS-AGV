@@ -153,6 +153,13 @@ static void handle_line(char *line)
         snprintf(out, sizeof out, "RAW %s (S1..S5)\r\n", b);
         comm_send(out);
     }
+    else if (strcmp(line, "FC") == 0) {
+        /* Hai FC-51 quyết định hướng rẽ của M2: 1 = thấy vật, 0 = không */
+        AGV_FC51Sample fc = AGV_FC51_Read();
+        snprintf(out, sizeof out, "FC L=%d R=%d\r\n",
+                 (int)fc.left_detected, (int)fc.right_detected);
+        comm_send(out);
+    }
     else if (strcmp(line, "SON") == 0) {
         /* Chẩn đoán HC-SR04: mức chân Echo lúc này, số cạnh lên/xuống đã thấy,
          * trạng thái và độ rộng xung của lần đo gần nhất (0 IDLE, 1 chờ lên,

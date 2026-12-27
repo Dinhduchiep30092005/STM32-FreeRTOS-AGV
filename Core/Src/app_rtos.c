@@ -174,7 +174,7 @@ static void ControlTask(void *arg)
                 ModeCmd_t c = CMD_MODE_IDLE;
                 (void)xQueueSend(qMode, &c, 0);
             }
-        } else if (r.sonar.valid) {                  /* MODE_FOLLOW, có mục tiêu */
+        } else if (r.sonar.valid && r.sonar.distance_cm <= FOLLOW_MAX_CM) { /* MODE_FOLLOW, có mục tiêu */
             control_follow_step(r.sonar.distance_cm,
                                 r.fc.left_detected, r.fc.right_detected,
                                 s.rpmL, s.rpmR, dt, &pwmL, &pwmR);

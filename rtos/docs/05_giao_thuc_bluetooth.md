@@ -69,7 +69,8 @@ Mỗi lệnh là một dòng chữ in hoa, kết thúc bằng `\n`. Xe luôn tr�
 |---|---|---|
 | `M0` | Về IDLE | `OK M0` |
 | `M1` | Chế độ bám line | `OK M1` |
-| `M2` | Chế độ bám vật thể | `OK M2` |
+| `M2` | Chế độ bám vật thể: giữ cách vật 20 cm (HC-SR04), rẽ theo hai FC-51. Vật xa hơn 60 cm thì đứng yên, mỗi bánh đặt tối đa 60 rpm | `OK M2` |
+| `FC` | Đọc hai FC-51 (1 = thấy vật) | `FC L=0 R=1` |
 | `S` | Dừng khẩn (về IDLE, đặt `EVT_ESTOP`) | `OK STOP` |
 | `MT l r` | Thử động cơ: PWM trái `l`, phải `r` (−1000 … 1000), chỉ khi IDLE, tự dừng sau 3 s; `S` hủy. Dùng khi kê xe để kiểm tra hai bánh | `OK MT l r` |
 | `MV l r` | Thử vòng PI tốc độ: giữ bánh trái `l` rpm, phải `r` rpm (0 … 400), chỉ khi IDLE, tự dừng sau 3 s; `S` hủy. Dùng khi kê xe để chỉnh `KP2`/`KI2` (xem `rpmL`/`rpmR` trong telemetry) | `OK MV l r` |

@@ -38,6 +38,8 @@
 #define OBSTACLE_CM_LINE     15.0f
 #define OBSTACLE_CM_FOLLOW    8.0f
 #define OBSTACLE_CLEAR_CM    20.0f
+#define FOLLOW_MAX_CM        60.0f  /* M2: vật xa hơn mức này coi như mất mục tiêu -> đứng yên */
+#define FOLLOW_V_MAX         60.0f  /* M2: tốc độ đặt tối đa mỗi bánh (rpm) */
 #define OBSTACLE_CLEAR_COUNT    3
 #define SERVO_CENTER           90
 #define SERVO_HOLD_CYCLES       5   /* giữ mỗi góc 5 x 60 ms = 300 ms        */
