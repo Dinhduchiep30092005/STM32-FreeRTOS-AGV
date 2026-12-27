@@ -36,8 +36,9 @@
 
 /* ----- Siêu âm và servo ----- */
 #define OBSTACLE_CM_LINE     15.0f
-#define OBSTACLE_CM_FOLLOW    8.0f
+#define OBSTACLE_CM_FOLLOW    5.0f  /* M2: gần hơn thì chặn hẳn, xa hơn FOLLOW_STOP_CM mới cho chạy lại */
 #define OBSTACLE_CLEAR_CM    20.0f
+#define FOLLOW_STOP_CM        7.0f  /* M2: gần hơn mức này thì đứng yên, xa hơn thì tiến lại */
 #define FOLLOW_MAX_CM        60.0f  /* M2: vật xa hơn mức này coi như mất mục tiêu -> đứng yên */
 #define FOLLOW_V_MAX         60.0f  /* M2: tốc độ đặt tối đa mỗi bánh (rpm) */
 #define OBSTACLE_CLEAR_COUNT    3

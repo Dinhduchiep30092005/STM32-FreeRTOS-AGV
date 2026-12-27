@@ -293,18 +293,19 @@ static void SonarTask(void *arg)
         /* --- Vật cản: có trễ (hysteresis), chỉ khi đã phát đo, nhìn thẳng và servo đứng yên --- */
         if (triggered && deg == SERVO_CENTER && settled) {
             float thr = (ev & MODE_FOLLOW) ? OBSTACLE_CM_FOLLOW : OBSTACLE_CM_LINE;
+            float clr = (ev & MODE_FOLLOW) ? FOLLOW_STOP_CM     : OBSTACLE_CLEAR_CM;
             /* Echo có lên nhưng không xuống kịp: không có vật trong tầm đo */
             bool noTarget = echoRose && (r.sonar.state != AGV_SONAR_READY);
             if (r.sonar.valid && r.sonar.distance_cm < thr) {
                 xEventGroupSetBits(egSystem, EVT_OBSTACLE);
                 clearCnt = 0;
-            } else if (noTarget || (r.sonar.valid && r.sonar.distance_cm > OBSTACLE_CLEAR_CM)) {
+            } else if (noTarget || (r.sonar.valid && r.sonar.distance_cm > clr)) {
                 if (++clearCnt >= OBSTACLE_CLEAR_COUNT) {
                     xEventGroupClearBits(egSystem, EVT_OBSTACLE);
                     clearCnt = OBSTACLE_CLEAR_COUNT;
                 }
             } else {
-                clearCnt = 0;              /* giữa ngưỡng và 20 cm, hoặc cảm biến không
+                clearCnt = 0;              /* giữa hai ngưỡng thr và clr, hoặc cảm biến không
                                               phản hồi: giữ nguyên trạng thái */
             }
         }

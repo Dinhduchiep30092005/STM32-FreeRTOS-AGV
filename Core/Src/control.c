@@ -193,16 +193,16 @@ void control_speed_step(float vL, float vR, float rpmL, float rpmR,
 void control_follow_step(float dist_cm, uint8_t fcL, uint8_t fcR,
                          float rpmL, float rpmR, float dt,
                          int16_t *pwmL, int16_t *pwmR) {
-    // Dừng an toàn khi vật cản quá gần (< 15cm)
-    if (dist_cm < 15.0f && dist_cm > 0.0f) {
+    // Dừng an toàn khi vật quá gần
+    if (dist_cm < FOLLOW_STOP_CM && dist_cm > 0.0f) {
         control_reset_all();
         *pwmL = 0;
         *pwmR = 0;
         return;
     }
 
-    // Dương khi vật xa hơn 20 cm -> xe tiến lại gần; không lùi vì encoder không biết chiều quay
-    float v_base_follow = pid_update(&pid_dist, dist_cm, 20.0f, dt);
+    // Dương khi vật xa hơn FOLLOW_STOP_CM -> xe tiến lại gần; không lùi vì encoder không biết chiều quay
+    float v_base_follow = pid_update(&pid_dist, dist_cm, FOLLOW_STOP_CM, dt);
     if (v_base_follow < 0.0f) v_base_follow = 0.0f;
 
     float u_turn = 0.0f;
