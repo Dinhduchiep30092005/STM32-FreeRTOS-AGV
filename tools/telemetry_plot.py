@@ -41,7 +41,7 @@ FIELDS = ["tick", "mode", "bits", "err10", "rpmL", "rpmR", "pwmL", "pwmR", "cm"]
 MODE_NAMES = {0: "IDLE", 1: "LINE", 2: "FOLLOW", 3: "STOP"}
 LINE_LOST = 99              # err10 = 99 khi mất line
 OBSTACLE_CM_LINE = 15       # app_config.h: OBSTACLE_CM_LINE
-FOLLOW_TARGET_CM = 20       # control.c: khoảng cách giữ ở chế độ FOLLOW
+FOLLOW_TARGET_CM = 7        # FOLLOW_STOP_CM: gần hơn thì đứng yên ở chế độ FOLLOW
 PWM_MAX = 999               # TIM3 Period
 BAUD_DEFAULT = 38400        # usart.c: huart1.Init.BaudRate (module BLE của nhóm chạy 38400)
 
@@ -467,7 +467,7 @@ def build_figure(interactive):
     ax_cm.axhline(OBSTACLE_CM_LINE, color="tab:red", ls="--", lw=0.9,
                   label=f"dừng khi dò line ({OBSTACLE_CM_LINE} cm)")
     ax_cm.axhline(FOLLOW_TARGET_CM, color="tab:gray", ls=":", lw=0.9,
-                  label=f"khoảng cách bám ({FOLLOW_TARGET_CM} cm)")
+                  label=f"đứng yên khi FOLLOW ({FOLLOW_TARGET_CM} cm)")
     ax_cm.set_ylim(0, 80)
     ax_cm.set_ylabel("Siêu âm (cm)")
     ax_cm.set_xlabel("Thời gian từ lúc xe khởi động (s)")
